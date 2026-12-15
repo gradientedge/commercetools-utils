@@ -8,6 +8,11 @@ on:
 permissions:
   contents: read
 
+# Queue releases rather than running them in parallel or cancelling one mid-publish
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
 jobs:
   release:
     name: Release
