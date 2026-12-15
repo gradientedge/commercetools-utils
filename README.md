@@ -34,7 +34,7 @@ refresh token, scope and expiry details.
 ### Creating a client grant
 
 ```typescript
-import { Region, CommercetoolsAuth, CommercetoolsGrant } from '@gradientedge/commercetools-utils'
+import { Region, CommercetoolsAuth } from '@gradientedge/commercetools-utils'
 
 async function example() {
   const auth = new CommercetoolsAuth({
@@ -44,8 +44,6 @@ async function example() {
     region: Region.EUROPE_GCP,
     clientScopes: ['create_anonymous_token']
   })
-
-  let grant: CommercetoolsGrant
 
   try {
     const grant = await auth.getClientGrant()
@@ -64,7 +62,7 @@ example()
 ### Logging in a customer
 
 ```typescript
-import { Region, CommercetoolsAuth, CommercetoolsGrant } from '@gradientedge/commercetools-utils'
+import { Region, CommercetoolsAuth } from '@gradientedge/commercetools-utils'
 
 async function example() {
   const auth = new CommercetoolsAuth({
@@ -74,8 +72,6 @@ async function example() {
     region: Region.EUROPE_GCP,
     clientScopes: ['create_anonymous_token']
   })
-
-  let grant: CommercetoolsGrant
 
   try {
     const grant = await auth.login({
@@ -99,7 +95,7 @@ will be taken care of by the `CommercetoolsAuth` class.
 ### Get an anonymous customer grant
 
 ```typescript
-import { Region, CommercetoolsAuth, CommercetoolsGrant } from '@gradientedge/commercetools-utils'
+import { Region, CommercetoolsAuth } from '@gradientedge/commercetools-utils'
 
 async function example() {
   const auth = new CommercetoolsAuth({
@@ -109,8 +105,6 @@ async function example() {
     region: Region.EUROPE_GCP,
     clientScopes: ['create_anonymous_token']
   })
-
-  let grant: CommercetoolsGrant
 
   try {
     const grant = await auth.getAnonymousGrant()
@@ -145,7 +139,7 @@ async function example() {
   let grant: CommercetoolsGrant
 
   try {
-    const grant = await auth.login({
+    grant = await auth.login({
       username: 'myUsername',
       password: 'myPassword'
     })
@@ -155,11 +149,13 @@ async function example() {
     throw error
   }
 
-  // The 'grant' would have been
-  const refreshToken = grant.refreshToken
+  if (!grant.refreshToken) {
+    throw new Error('The grant does not have a refresh token')
+  }
+
   try {
-    const grant = await auth.refreshCustomerGrant(refreshToken)
-    console.log('Refreshed grant:', grant)
+    const refreshedGrant = await auth.refreshCustomerGrant(grant.refreshToken)
+    console.log('Refreshed grant:', refreshedGrant)
   } catch (error) {
     console.error(error)
     throw error
