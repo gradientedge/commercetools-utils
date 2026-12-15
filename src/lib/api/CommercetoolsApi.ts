@@ -173,7 +173,7 @@ export interface FetchOptions<T = any> {
    * Querystring parameters to send with the request
    *
    * Key/value pairs that are converted in to a querystring by axios.
-   * See {@see createAxiosInstance} for implementation details.
+   * Array values are sent as repeated keys, e.g. `expand=a&expand=b`.
    */
   params?: Record<string, any>
 
