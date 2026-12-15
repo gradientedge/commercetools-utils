@@ -1,4 +1,5 @@
 import nock from 'nock'
+import { delayedReply } from '../nock-helpers.js'
 import { CommercetoolsApi, CommercetoolsApiConfig, Region } from '../../lib/index.js'
 import { CommercetoolsGrantResponse } from '../../lib/auth/types.js'
 
@@ -38,7 +39,10 @@ describe('per-request timeout override', () => {
   })
 
   it('should timeout at the instance-level default (1s) when no per-request override is given', async () => {
-    nock(API_URL).get('/test-project/orders').query(true).delay(2_000).reply(200, { results: [], total: 0 })
+    nock(API_URL)
+      .get('/test-project/orders')
+      .query(true)
+      .reply(delayedReply(2_000, 200, { results: [], total: 0 }))
 
     const api = new CommercetoolsApi(config)
 
@@ -51,8 +55,7 @@ describe('per-request timeout override', () => {
     nock(API_URL)
       .get('/test-project/orders')
       .query(true)
-      .delay(2_000)
-      .reply(200, { results: [{ id: 'order-1' }], total: 1 })
+      .reply(delayedReply(2_000, 200, { results: [{ id: 'order-1' }], total: 1 }))
 
     const api = new CommercetoolsApi(config)
 

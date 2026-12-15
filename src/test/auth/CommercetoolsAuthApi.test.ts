@@ -1,4 +1,5 @@
 import nock from 'nock'
+import { delayedReply } from '../nock-helpers.js'
 import { CommercetoolsError, Region } from '../../lib/index.js'
 import { CommercetoolsAuthApi } from '../../lib/auth/CommercetoolsAuthApi.js'
 import { CommercetoolsGrantResponse } from '../../lib/auth/types.js'
@@ -480,8 +481,7 @@ describe('CommercetoolsAuthApi', () => {
         encodedQueryParams: true,
       })
         .post('/oauth/token', 'grant_type=client_credentials&scope=scope1%3Atest-project-key')
-        .delay(2000)
-        .reply(200, defaultResponseToken)
+        .reply(delayedReply(2000, 200, defaultResponseToken))
       const auth = new CommercetoolsAuthApi(defaultConfig)
 
       try {

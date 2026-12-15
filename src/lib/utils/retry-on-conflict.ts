@@ -1,5 +1,5 @@
 import { calculateDelay } from './calculate-delay.js'
-import { Status } from '@tshttp/status'
+import { HttpStatusCode } from 'axios'
 
 /**
  * Default maximum number of retries
@@ -130,7 +130,7 @@ export async function retryOnConflict(
     try {
       return await options.executeFn(attemptCount)
     } catch (e: any) {
-      if (!e.isCommercetoolsError || e.status !== Status.Conflict || attemptCount === maxAttempts) {
+      if (!e.isCommercetoolsError || e.status !== HttpStatusCode.Conflict || attemptCount === maxAttempts) {
         throw e
       }
     }
