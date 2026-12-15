@@ -82,12 +82,5 @@
     "traverse": "0.6.14",
     "uuid": "14.0.3"
   },
-  "pnpm": {
-    "overrides": {
-      "lodash-es": "4.18.1",
-      "lodash": "4.18.1",
-      "vite": "8.4.4"
-    }
-  },
-  "packageManager": "pnpm@10.33.2+sha512.a90faf6feeab71ad6c6e57f94e0fe1a12f5dcc22cd754db40ae9593eb6a3e0b6b12e3540218bb37ae083404b1f2ce6db2a4121e979829b4aff94b99f49da1cf8"
+  "packageManager": "pnpm@12.29.0+sha512.deae9ae2928a517c74b622f46829a861265c024d8a26f0900d551a894f026951b8c3a8bfa09cccda152d354adae29fdea33667f67ad6b19c079450a5239a2871"
 }
