@@ -15,7 +15,6 @@
   },
   "scripts": {
     "clean": "rimraf dist",
-    "watch": "tsc --watch -p tsconfig.esm.json",
     "lint": "eslint './src/**/*.ts' --max-warnings=0",
     "generate-types": "node ./generate-type-exports.mjs",
     "package": "pnpm clean && pnpm build",
