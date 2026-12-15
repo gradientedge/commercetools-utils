@@ -83,7 +83,6 @@
     "vitest": "5.1.2"
   },
   "dependencies": {
-    "@tshttp/status": "2.0.0",
     "axios": "1.22.0",
     "json-stringify-safe": "5.0.1",
     "qs": "6.17.2",

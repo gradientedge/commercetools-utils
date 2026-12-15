@@ -12,9 +12,6 @@ importers:
 
   .:
     dependencies:
-      '@tshttp/status':
-        specifier: 2.0.0
-        version: 2.0.0
       axios:
         specifier: 1.22.0
         version: 1.22.0
@@ -618,11 +615,6 @@ packages:
 
   '@tsconfig/node16@1.0.4':
     resolution: {integrity: sha512-vxhUy4J8lyeyinH7Azl1pdd43GJhZH/tP2weN8TntQblOY+A0XbT8DJk1/oCPuOOyg/Ja757rG0CgHcWC8OfMA==}
-
-  '@tshttp/status@2.0.0':
-    resolution: {integrity: sha512-oJOTL/eZ48CSTlvov5rkdR8gTaBivMyz1+gcoFFTBuQqUpUstAhWOjMASlconIrz0ZuhGcSGE25fSkx1uOJQYw==}
-    engines: {node: '>=8.10'}
-    deprecated: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
 
   '@tybys/wasm-util@0.10.3':
     resolution: {integrity: sha512-F3fo1MYrRJYL3zER0OUOmkutjr1Vp23m7OsSgp7nq4SP6OqX6C/56XFIPAl5bt3zaBRjmW7SGz3u/6LwFpYcOg==}
@@ -3367,8 +3359,6 @@ snapshots:
   '@tsconfig/node14@1.0.3': {}
 
   '@tsconfig/node16@1.0.4': {}
-
-  '@tshttp/status@2.0.0': {}
 
   '@tybys/wasm-util@0.10.3':
     dependencies:

@@ -1,4 +1,4 @@
-import { Status } from '@tshttp/status'
+import { HttpStatusCode } from 'axios'
 import { CommercetoolsRetryConfig } from './api/index.js'
 
 /**
@@ -30,11 +30,11 @@ export const DEFAULT_RETRY_CONFIG: CommercetoolsRetryConfig = {
  * List of status codes which are allowed to retry
  */
 export const RETRYABLE_STATUS_CODES: number[] = [
-  Status.InternalServerError,
-  Status.NotImplemented,
-  Status.BadGateway,
-  Status.ServiceUnavailable,
-  Status.GatewayTimeout,
+  HttpStatusCode.InternalServerError,
+  HttpStatusCode.NotImplemented,
+  HttpStatusCode.BadGateway,
+  HttpStatusCode.ServiceUnavailable,
+  HttpStatusCode.GatewayTimeout,
 ]
 
 /**
