@@ -1,6 +1,7 @@
 import { beforeEach, vi } from 'vitest'
 import { setTimeout as sleep } from 'node:timers/promises'
 import nock from 'nock'
+import { delayedReply } from '../../nock-helpers.js'
 import { request, RequestOptions } from '../../../lib/request/index.js'
 import axios from 'axios'
 
@@ -98,7 +99,9 @@ describe('request', () => {
 
   describe('Timeout', () => {
     it('should timeout after the default timeout period', async () => {
-      const scope = nock('https://localhost').get('/test').delay(500).reply(200, { success: true })
+      const scope = nock('https://localhost')
+        .get('/test')
+        .reply(delayedReply(500, 200, { success: true }))
       const requestConfig = getRequestConfig()
       requestConfig.timeoutMs = 11
 
@@ -110,8 +113,12 @@ describe('request', () => {
 
   describe('Aggregate timeout', () => {
     it('should throw an aggregate timeout error after exceeding the aggregate timeout limit', async () => {
-      const scope1 = nock('https://localhost').get('/test').delay(600).reply(500, { success: true })
-      const scope2 = nock('https://localhost').get('/test').delay(600).reply(200, { success: true })
+      const scope1 = nock('https://localhost')
+        .get('/test')
+        .reply(delayedReply(600, 500, { success: true }))
+      const scope2 = nock('https://localhost')
+        .get('/test')
+        .reply(delayedReply(600, 200, { success: true }))
       const requestConfig = getRequestConfig()
       requestConfig.retry = {
         maxRetries: 3,
@@ -130,7 +137,9 @@ describe('request', () => {
 
   describe('Abort controller', () => {
     it('should throw an error indicating that the request was cancelled', async () => {
-      const scope1 = nock('https://localhost').get('/test').delay(1000).reply(500, { success: true })
+      const scope1 = nock('https://localhost')
+        .get('/test')
+        .reply(delayedReply(1000, 500, { success: true }))
 
       const abortController = new AbortController()
       const requestConfig = getRequestConfig()
@@ -557,8 +566,7 @@ describe('request', () => {
             const scope = nock('https://localhost')
               .get('/test')
               .query({ name: 'Fred', age: 123 })
-              .delay(500)
-              .reply(500, { success: false })
+              .reply(delayedReply(500, 500, { success: false }))
             const mockOnAfterResponse = vi.fn()
             const requestConfig = getRequestConfig()
             requestConfig.onAfterResponse = mockOnAfterResponse
@@ -585,7 +593,7 @@ describe('request', () => {
               response: {
                 code: 'ECONNABORTED',
                 message: 'timeout of 500ms exceeded',
-                tlsVersion: expect.any(String),
+                // nock's mock socket has no TLS details until a response is sent
               },
               stats: {
                 durationMs: expect.any(Number),
@@ -889,7 +897,9 @@ describe('request', () => {
     })
 
     it('should have clientEndTime - clientStartTime approximately equal to durationMs', async () => {
-      nock('https://localhost').get('/test').delay(50).reply(200, { success: true })
+      nock('https://localhost')
+        .get('/test')
+        .reply(delayedReply(50, 200, { success: true }))
       const mockOnAfterResponse = vi.fn()
       const requestConfig = getRequestConfig()
       requestConfig.onAfterResponse = mockOnAfterResponse
@@ -918,7 +928,9 @@ describe('request', () => {
     })
 
     it('should populate clientStartTime and clientEndTime on a network timeout error', async () => {
-      nock('https://localhost').get('/test').delay(500).reply(200, { success: true })
+      nock('https://localhost')
+        .get('/test')
+        .reply(delayedReply(500, 200, { success: true }))
       const mockOnAfterResponse = vi.fn()
       const requestConfig = getRequestConfig()
       requestConfig.onAfterResponse = mockOnAfterResponse

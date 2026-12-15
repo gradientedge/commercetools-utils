@@ -1,4 +1,5 @@
 import nock from 'nock'
+import { delayedReply } from '../nock-helpers.js'
 import { CommercetoolsAuth, Region } from '../../lib/index.js'
 import { CommercetoolsGrantResponse } from '../../lib/auth/types.js'
 import FakeTimers, { Clock } from '@sinonjs/fake-timers'
@@ -714,8 +715,7 @@ describe('CommercetoolsAuth', () => {
         encodedQueryParams: true,
       })
         .post('/oauth/token', 'grant_type=client_credentials&scope=defaultClientScope1%3Atest-project-key')
-        .delay(1500)
-        .reply(200, defaultResponseToken)
+        .reply(delayedReply(1500, 200, defaultResponseToken))
       const auth = new CommercetoolsAuth(defaultConfig)
 
       const promises: Promise<any>[] = []
