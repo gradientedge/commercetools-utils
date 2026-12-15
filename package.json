@@ -23,7 +23,7 @@
     "prettier": "prettier --check \"**/*.{ts,js,json,graphql}\"",
     "prettify": "prettier --write \"**/*.{ts,js,json,graphql}\"",
     "validate": "pnpm prettier && pnpm lint && pnpm typecheck && pnpm build && pnpm test",
-    "docs": "typedoc --readme ./README.md",
+    "docs": "typedoc",
     "semantic-release": "semantic-release",
     "typecheck": "tsc --noEmit",
     "build": "tsc -p tsconfig.esm.json && pnpm build:commonjs",
