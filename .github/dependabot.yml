@@ -12,6 +12,9 @@ updates:
     allow:
       - dependency-type: "direct"
     versioning-strategy: increase
+    # pnpm won't install packages published less than a day ago (minimumReleaseAge)
+    cooldown:
+      default-days: 1
 
   - package-ecosystem: "github-actions"
     directory: "/"
