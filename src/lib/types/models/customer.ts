@@ -20,7 +20,7 @@ import { StoreKeyReference, StoreResourceIdentifier } from './store.js'
 import { CustomFields, CustomFieldsDraft, FieldContainer, TypeResourceIdentifier } from './type.js'
 
 /**
- *	Determines how an anonymous Cart is handled when a Customer signs in. For more information, see [Cart merge during sign-in and sign-up](/api/customers-overview#cart-merge-during-sign-in-and-sign-up).
+ *	Determines how an anonymous Cart is handled when a Customer signs in. For more information, see [Cart merge during sign-in and sign-up](/api/customers-apis-overview#cart-merge-during-sign-in-and-sign-up).
  *
  */
 export enum AnonymousCartSignInModeValues {
@@ -196,7 +196,7 @@ export interface Customer extends BaseResource {
   /**
    *	Customer Groups that the Customer belongs to.
    *
-   *	Used for [Line Item price selection](/api/pricing-and-discounts-overview#line-item-price-selection).
+   *	Used for [Line Item price selection](/api/pricing-and-discounts-apis-overview#line-item-price-selection).
    *
    *
    */
@@ -459,7 +459,7 @@ export interface CustomerDraft {
   /**
    *	Customer Groups to assign the Customer to.
    *
-   *	Used for [Line Item price selection](/api/pricing-and-discounts-overview#line-item-price-selection).
+   *	Used for [Line Item price selection](/api/pricing-and-discounts-apis-overview#line-item-price-selection).
    *
    *
    */
@@ -609,7 +609,7 @@ export interface CustomerReference extends IReference {
    */
   readonly id: string
   /**
-   *	Contains the representation of the expanded Customer. Only present in responses to requests with [Reference Expansion](ctp:api:type:Expansion) for Customers.
+   *	Contains the representation of the expanded Customer. Only present in responses to requests with [Reference Expansion](/api/general-concepts#reference-expansion) for Customers.
    *
    *
    */
@@ -667,7 +667,7 @@ export interface CustomerSignInResult {
    *	The Cart is recalculated to remove invalid Line Items and apply the latest prices, taxes, and discounts.
    *	During these updates, the following errors can be returned: [MatchingPriceNotFound](ctp:api:type:MatchingPriceNotFoundError) and [MissingTaxRateForCountry](ctp:api:type:MissingTaxRateForCountryError).
    *
-   *	For more information, see [Cart updates](/api/carts-orders-overview#update-a-cart).
+   *	For more information, see [Cart updates](/api/carts-orders-apis-overview#update-a-cart).
    *
    *
    */
@@ -1175,7 +1175,7 @@ export interface CustomerSetCompanyNameAction extends ICustomerUpdateAction {
   readonly action: 'setCompanyName'
   /**
    *	Value to set.
-   *	If empty, any existing value is removed.
+   *	If omitted, any existing value is removed.
    *
    *
    */
@@ -1227,14 +1227,14 @@ export interface CustomerSetCustomTypeAction extends ICustomerUpdateAction {
 /**
  *	Setting the Customer Group of the Customer produces the [CustomerGroupSet](ctp:api:type:CustomerGroupSetMessage) Message.
  *
- *	To reflect the new Customer Group, this update action can result in [updates](/api/carts-orders-overview#update-a-cart) to the most recently modified active Cart. When this occurs, the following errors can be returned: [MatchingPriceNotFound](ctp:api:type:MatchingPriceNotFoundError) and [MissingTaxRateForCountry](ctp:api:type:MissingTaxRateForCountryError).
+ *	To reflect the new Customer Group, this update action can result in [updates](/api/carts-orders-apis-overview#update-a-cart) to the most recently modified active Cart. When this occurs, the following errors can be returned: [MatchingPriceNotFound](ctp:api:type:MatchingPriceNotFoundError) and [MissingTaxRateForCountry](ctp:api:type:MissingTaxRateForCountryError).
  *
  */
 export interface CustomerSetCustomerGroupAction extends ICustomerUpdateAction {
   readonly action: 'setCustomerGroup'
   /**
    *	Value to set.
-   *	If empty, any existing value is removed.
+   *	If omitted, any existing value is removed.
    *
    *
    */
@@ -1275,7 +1275,7 @@ export interface CustomerSetDateOfBirthAction extends ICustomerUpdateAction {
   readonly action: 'setDateOfBirth'
   /**
    *	Value to set.
-   *	If empty, any existing value is removed.
+   *	If omitted, any existing value is removed.
    *
    *
    */
@@ -1333,7 +1333,7 @@ export interface CustomerSetExternalIdAction extends ICustomerUpdateAction {
   readonly action: 'setExternalId'
   /**
    *	Value to set.
-   *	If empty, any existing value is removed.
+   *	If omitted, any existing value is removed.
    *
    *
    */
@@ -1346,7 +1346,7 @@ export interface CustomerSetExternalIdAction extends ICustomerUpdateAction {
 export interface CustomerSetFirstNameAction extends ICustomerUpdateAction {
   readonly action: 'setFirstName'
   /**
-   *	Value to set. If empty, any existing value is removed.
+   *	Value to set. If omitted, any existing value is removed.
    *
    *
    */
@@ -1368,7 +1368,7 @@ export interface CustomerSetKeyAction extends ICustomerUpdateAction {
 export interface CustomerSetLastNameAction extends ICustomerUpdateAction {
   readonly action: 'setLastName'
   /**
-   *	Value to set. If empty, any existing value is removed.
+   *	Value to set. If omitted, any existing value is removed.
    *
    *
    */
@@ -1387,7 +1387,7 @@ export interface CustomerSetLocaleAction extends ICustomerUpdateAction {
 export interface CustomerSetMiddleNameAction extends ICustomerUpdateAction {
   readonly action: 'setMiddleName'
   /**
-   *	Value to set. If empty, any existing value is removed.
+   *	Value to set. If omitted, any existing value is removed.
    *
    *
    */
@@ -1396,7 +1396,7 @@ export interface CustomerSetMiddleNameAction extends ICustomerUpdateAction {
 export interface CustomerSetSalutationAction extends ICustomerUpdateAction {
   readonly action: 'setSalutation'
   /**
-   *	Value to set. If empty, any existing value is removed.
+   *	Value to set. If omitted, any existing value is removed.
    *
    *
    */
@@ -1425,7 +1425,7 @@ export interface CustomerSetStoresAction extends ICustomerUpdateAction {
 export interface CustomerSetTitleAction extends ICustomerUpdateAction {
   readonly action: 'setTitle'
   /**
-   *	Value to set. If empty, any existing value is removed.
+   *	Value to set. If omitted, any existing value is removed.
    *
    *
    */
@@ -1435,7 +1435,7 @@ export interface CustomerSetVatIdAction extends ICustomerUpdateAction {
   readonly action: 'setVatId'
   /**
    *	Value to set.
-   *	If empty, any existing value is removed.
+   *	If omitted, any existing value is removed.
    *
    *
    */

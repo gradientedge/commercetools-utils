@@ -169,9 +169,21 @@ export interface CartDiscount extends BaseResource {
    *
    *	The default is [NonRecurringOrdersOnly](ctp:api:type:NonRecurringOrdersOnly).
    *
+   *	[DiscountCodes](ctp:api:type:DiscountCode) are not supported for Recurring Orders.
+   *
    *
    */
   readonly recurringOrderScope: RecurringOrderScope
+  /**
+   *	Whether the Cart Discount competes against Product Discounts when selecting the [best deal](/api/pricing-and-discounts-overview#best-deal).
+   *
+   *	If `false`, the Cart Discount is excluded from competing, and is applied on top of the discount type that offers the best deal.
+   *
+   *	This is effective only if the [DiscountCombinationMode](ctp:api:type:DiscountCombinationMode) of the [Project](ctp:api:type:Project) is `BestDeal` and the Cart Discount targets (Custom) Line Items.
+   *
+   *
+   */
+  readonly participateInBestDealSelection: boolean
 }
 export interface CartDiscountDraft {
   /**
@@ -182,6 +194,8 @@ export interface CartDiscountDraft {
   readonly name: LocalizedString
   /**
    *	User-defined unique identifier for the CartDiscount.
+   *
+   *	If the value is used by another Cart Discount, a [DuplicateField](ctp:api:type:DuplicateFieldError) error is returned.
    *
    *
    */
@@ -215,7 +229,7 @@ export interface CartDiscountDraft {
   /**
    *	Value between `0` and `1` that determines the order in which the CartDiscounts will be applied; a CartDiscount with a higher value will be prioritized.
    *
-   *	It must be unique among all CartDiscounts and DiscountGroups.
+   *	If the value is used by another Cart Discount or Discount Group, a [DuplicateField](ctp:api:type:DuplicateFieldError) error is returned.
    *
    *	If the CartDiscount is part of a DiscountGroup, it will use the sort order of the DiscountGroup.
    *
@@ -283,9 +297,21 @@ export interface CartDiscountDraft {
    *
    *	If not set, the default is [NonRecurringOrdersOnlyDraft](ctp:api:type:NonRecurringOrdersOnlyDraft).
    *
+   *	[DiscountCodes](ctp:api:type:DiscountCode) are not supported for Recurring Orders.
+   *
    *
    */
   readonly recurringOrderScope?: RecurringOrderScopeDraft
+  /**
+   *	Whether the Cart Discount competes against Product Discounts when selecting the [best deal](/api/pricing-and-discounts-overview#best-deal).
+   *
+   *	If `false`, the Cart Discount is excluded from competing, and is applied on top of the discount type that offers the best deal.
+   *
+   *	This is effective only if the [DiscountCombinationMode](ctp:api:type:DiscountCombinationMode) of the [Project](ctp:api:type:Project) is `BestDeal` and the Cart Discount targets (Custom) Line Items.
+   *
+   *
+   */
+  readonly participateInBestDealSelection?: boolean
 }
 /**
  *	[PagedQueryResult](/api/general-concepts#pagedqueryresult) with `results` containing an array of [CartDiscount](ctp:api:type:CartDiscount).
@@ -408,7 +434,7 @@ export interface CartDiscountLineItemsTarget extends ICartDiscountTarget {
 /**
  *	Pattern targets can be used to model Buy and Get discounts.
  *
- *	Unlike [CartDiscountLineItemsTarget](#cartdiscountlineitemstarget) and [CartDiscountCustomLineItemsTarget](#cartdiscountcustomlineitemstarget), it does not apply to a (Custom) Line Item as a whole, but to individual units of a (Custom) Line Item. The discounts can apply multiple times on the same cart, but each unit can be discounted only once.
+ *	Unlike [CartDiscountLineItemsTarget](ctp:api:type:CartDiscountLineItemsTarget) and [CartDiscountCustomLineItemsTarget](ctp:api:type:CartDiscountCustomLineItemsTarget), it does not apply to a (Custom) Line Item as a whole, but to individual units of a (Custom) Line Item. The discounts can apply multiple times on the same cart, but each unit can be discounted only once.
  *
  */
 export interface CartDiscountPatternTarget extends ICartDiscountTarget {
@@ -495,6 +521,7 @@ export type CartDiscountUpdateAction =
   | CartDiscountSetDescriptionAction
   | CartDiscountSetDiscountGroupAction
   | CartDiscountSetKeyAction
+  | CartDiscountSetParticipateInBestDealSelectionAction
   | CartDiscountSetRecurringOrderScopeAction
   | CartDiscountSetStoresAction
   | CartDiscountSetValidFromAction
@@ -914,10 +941,9 @@ export interface CartDiscountAddStoreAction extends ICartDiscountUpdateAction {
   /**
    *	[Store](ctp:api:type:Store) to add.
    *
-   *	A failed update can return the following errors:
+   *	If the referenced Stores exceed the [limit](/api/limits#cart-discounts-stores), a [MaxStoreReferencesReached](ctp:api:type:MaxStoreReferencesReachedError) error is returned.
    *
-   *	- If the referenced Stores exceed the [limit](/api/limits#cart-discounts-stores), a [MaxStoreReferencesReached](ctp:api:type:MaxStoreReferencesReachedError) error is returned.
-   *	- If the referenced Stores exceed the [limit](/api/limits#cart-discounts) for Cart Discounts that do not require a Discount Code, a [StoreCartDiscountsLimitReached](ctp:api:type:StoreCartDiscountsLimitReachedError) error is returned.
+   *	If the referenced Stores exceed the [limit](/api/limits#cart-discounts) for Cart Discounts that do not require a Discount Code, a [StoreCartDiscountsLimitReached](ctp:api:type:StoreCartDiscountsLimitReachedError) error is returned.
    *
    *
    */
@@ -956,8 +982,9 @@ export interface CartDiscountChangeNameAction extends ICartDiscountUpdateAction 
 export interface CartDiscountChangeRequiresDiscountCodeAction extends ICartDiscountUpdateAction {
   readonly action: 'changeRequiresDiscountCode'
   /**
-   *	New value to set.
-   *	If set to `true`, the Discount can only be used in connection with a [DiscountCode](ctp:api:type:DiscountCode).
+   *	New value to set. If `true`, the Cart Discount can only be used with a [DiscountCode](ctp:api:type:DiscountCode).
+   *
+   *	When set to `false`, if the number of active Cart Discounts without a Discount Code exceeds the [limit](/api/limits#cart-discounts), a [MaxCartDiscountsReached](ctp:api:type:MaxCartDiscountsReachedError) error is returned.
    *
    *
    */
@@ -968,6 +995,8 @@ export interface CartDiscountChangeSortOrderAction extends ICartDiscountUpdateAc
   /**
    *	New value to set (between `0` and `1`).
    *	A Discount with a higher sortOrder is prioritized.
+   *
+   *	If the value is used by another Cart Discount or Discount Group, a [DuplicateField](ctp:api:type:DuplicateFieldError) error is returned.
    *
    *
    */
@@ -1064,7 +1093,7 @@ export interface CartDiscountSetCustomTypeAction extends ICartDiscountUpdateActi
 export interface CartDiscountSetDescriptionAction extends ICartDiscountUpdateAction {
   readonly action: 'setDescription'
   /**
-   *	Value to set. If empty, any existing value will be removed.
+   *	Value to set. If omitted, any existing value is removed.
    *
    *
    */
@@ -1074,7 +1103,7 @@ export interface CartDiscountSetDiscountGroupAction extends ICartDiscountUpdateA
   readonly action: 'setDiscountGroup'
   /**
    *	Reference to a DiscountGroup that the CartDiscount must belong to.
-   *	If empty, any existing value will be removed.
+   *	If omitted, any existing value is removed.
    *
    *	A CartDiscount can only be added to a DiscountGroup if its `target.type` is `lineItems`, `customLineItems`, `multiBuyLineItems`, `multiBuyCustomLineItems`, or `pattern`; otherwise, an [InvalidInput](ctp:api:type:InvalidInputError) error is returned.
    *
@@ -1093,11 +1122,26 @@ export interface CartDiscountSetDiscountGroupAction extends ICartDiscountUpdateA
 export interface CartDiscountSetKeyAction extends ICartDiscountUpdateAction {
   readonly action: 'setKey'
   /**
-   *	Value to set. If empty, any existing value will be removed.
+   *	Value to set. If omitted, any existing value is removed.
+   *
+   *	If the value is used by another Cart Discount, a [DuplicateField](ctp:api:type:DuplicateFieldError) error is returned.
    *
    *
    */
   readonly key?: string
+}
+export interface CartDiscountSetParticipateInBestDealSelectionAction extends ICartDiscountUpdateAction {
+  readonly action: 'setParticipateInBestDealSelection'
+  /**
+   *	Whether the Cart Discount competes against Product Discounts when selecting the [best deal](/api/pricing-and-discounts-overview#best-deal).
+   *
+   *	If `false`, the Cart Discount is excluded from competing, and is applied on top of the discount type that offers the best deal.
+   *
+   *	This is effective only if the [DiscountCombinationMode](ctp:api:type:DiscountCombinationMode) of the [Project](ctp:api:type:Project) is `BestDeal` and the Cart Discount targets (Custom) Line Items.
+   *
+   *
+   */
+  readonly participateInBestDealSelection: boolean
 }
 /**
  *	Sets the scope of the Cart Discount for Recurring Orders.
@@ -1107,6 +1151,8 @@ export interface CartDiscountSetRecurringOrderScopeAction extends ICartDiscountU
   readonly action: 'setRecurringOrderScope'
   /**
    *	Scope of the Cart Discount for Recurring Orders.
+   *
+   *	[DiscountCodes](ctp:api:type:DiscountCode) are not supported for Recurring Orders.
    *
    *
    */
@@ -1123,12 +1169,11 @@ export interface CartDiscountSetStoresAction extends ICartDiscountUpdateAction {
   /**
    *	[Stores](ctp:api:type:Store) to set.
    *	Overrides the current list of Stores.
-   *	If empty, any existing values will be removed.
+   *	Set to an empty array to remove all existing values.
    *
-   *	A failed update can return the following errors:
+   *	If the referenced Stores exceed the [limit](/api/limits#cart-discounts-stores), a [MaxStoreReferencesReached](ctp:api:type:MaxStoreReferencesReachedError) error is returned.
    *
-   *	- If the referenced Stores exceed the [limit](/api/limits#cart-discounts-stores), a [MaxStoreReferencesReached](ctp:api:type:MaxStoreReferencesReachedError) error is returned.
-   *	- If the referenced Stores exceed the [limit](/api/limits#cart-discounts) for Cart Discounts that do not require a Discount Code, a [StoreCartDiscountsLimitReached](ctp:api:type:StoreCartDiscountsLimitReachedError) error is returned.
+   *	If the referenced Stores exceed the [limit](/api/limits#cart-discounts) for Cart Discounts that do not require a Discount Code, a [StoreCartDiscountsLimitReached](ctp:api:type:StoreCartDiscountsLimitReachedError) error is returned.
    *
    *
    */
@@ -1138,7 +1183,7 @@ export interface CartDiscountSetValidFromAction extends ICartDiscountUpdateActio
   readonly action: 'setValidFrom'
   /**
    *	Value to set.
-   *	If empty, any existing value will be removed.
+   *	If omitted, any existing value is removed.
    *
    *
    */
@@ -1148,14 +1193,14 @@ export interface CartDiscountSetValidFromAndUntilAction extends ICartDiscountUpd
   readonly action: 'setValidFromAndUntil'
   /**
    *	Value to set.
-   *	If empty, any existing value will be removed.
+   *	If omitted, any existing value is removed.
    *
    *
    */
   readonly validFrom?: string
   /**
    *	Value to set.
-   *	If empty, any existing value will be removed.
+   *	If omitted, any existing value is removed.
    *
    *
    */
@@ -1165,7 +1210,7 @@ export interface CartDiscountSetValidUntilAction extends ICartDiscountUpdateActi
   readonly action: 'setValidUntil'
   /**
    *	Value to set.
-   *	If empty, any existing value will be removed.
+   *	If omitted, any existing value is removed.
    *
    *
    */

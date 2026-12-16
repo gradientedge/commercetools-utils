@@ -258,7 +258,7 @@ export interface ProductTailoringDraft {
    */
   readonly slug?: LocalizedString
   /**
-   *	Whether to [publish](/api/projects/product-tailoring#stage-and-publish-tailored-product-information) the ProductTailoring immediately.
+   *	Whether to [publish](/api/product-catalog-apis-overview#stage-and-publish-tailored-product-information) the ProductTailoring immediately.
    *	Otherwise, the tailored product information is just staged.
    *
    *
@@ -467,53 +467,53 @@ export interface IProductTailoringUpdateAction {
   readonly action: string
 }
 /**
- *	The tailoring of a [ProductVariant](ctp:api:type:ProductVariant) or [Variant](ctp:api:type:Variant) ([BETA](/offering/compatibility#public-beta)).
+ *	The tailoring of a [ProductVariant](ctp:api:type:ProductVariant) or [Variant](ctp:api:type:Variant).
  *
  */
 export interface ProductVariantTailoring {
   /**
-   *	The `id` of the tailored [ProductVariant](ctp:api:type:ProductVariant) or [Variant](ctp:api:type:Variant) ([BETA](/offering/compatibility#public-beta)).
+   *	The `id` of the tailored [ProductVariant](ctp:api:type:ProductVariant) or [Variant](ctp:api:type:Variant).
    *
    *
    */
   readonly id: number
   /**
    *	Images of the tailored Product Variant.
-   *	If present, these images will override the images of the corresponding [ProductVariant](ctp:api:type:ProductVariant) or [Variant](ctp:api:type:Variant) ([BETA](/offering/compatibility#public-beta)) in total.
+   *	If present, these images will override the images of the corresponding [ProductVariant](ctp:api:type:ProductVariant) or [Variant](ctp:api:type:Variant) in total.
    *
    *
    */
   readonly images?: Image[]
   /**
    *	Media assets of the tailored Product Variant.
-   *	If present, these assets will override the assets of the corresponding [ProductVariant](ctp:api:type:ProductVariant) or [Variant](ctp:api:type:Variant) ([BETA](/offering/compatibility#public-beta)) in total.
+   *	If present, these assets will override the assets of the corresponding [ProductVariant](ctp:api:type:ProductVariant) or [Variant](ctp:api:type:Variant) in total.
    *
    *
    */
   readonly assets?: Asset[]
   /**
    *	Attributes of the tailored Product Variant.
-   *	If present, these Attributes are selectively merged into the `attributes` of the corresponding [ProductVariant](ctp:api:type:ProductVariant) or [Variant](ctp:api:type:Variant) ([BETA](/offering/compatibility#public-beta)):
+   *	If present, these Attributes are selectively merged into the `attributes` of the corresponding [ProductVariant](ctp:api:type:ProductVariant) or [Variant](ctp:api:type:Variant):
    *
-   *	- If the ProductVariant or Variant ([BETA](/offering/compatibility#public-beta)) contains an Attribute with the same `name`, its `value` is overwritten. Otherwise, the Attribute and its value are added to the ProductVariant or Variant ([BETA](/offering/compatibility#public-beta)).
+   *	- If the ProductVariant or Variant contains an Attribute with the same `name`, its `value` is overwritten. Otherwise, the Attribute and its value are added to the ProductVariant or Variant.
    *
    *
    */
   readonly attributes?: ProductTailoringAttribute[]
 }
 /**
- *	Either `id` or `sku` is required to reference a [ProductVariant](ctp:api:type:ProductVariant) or [Variant](ctp:api:type:Variant) ([BETA](/offering/compatibility#public-beta)) that exists.
+ *	Either `id` or `sku` is required to reference a [ProductVariant](ctp:api:type:ProductVariant) or [Variant](ctp:api:type:Variant) that exists.
  *
  */
 export interface ProductVariantTailoringDraft {
   /**
-   *	The `id` of the [ProductVariant](ctp:api:type:ProductVariant) or [Variant](ctp:api:type:Variant) ([BETA](/offering/compatibility#public-beta)) to be tailored.
+   *	The `id` of the [ProductVariant](ctp:api:type:ProductVariant) or [Variant](ctp:api:type:Variant) to be tailored.
    *
    *
    */
   readonly id?: number
   /**
-   *	The `sku` of the [ProductVariant](ctp:api:type:ProductVariant) or [Variant](ctp:api:type:Variant) ([BETA](/offering/compatibility#public-beta)) to be tailored.
+   *	The `sku` of the [ProductVariant](ctp:api:type:ProductVariant) or [Variant](ctp:api:type:Variant) to be tailored.
    *
    *
    */
@@ -532,28 +532,28 @@ export interface ProductVariantTailoringDraft {
   readonly assets?: Asset[]
   /**
    *	Attributes of the tailored Product Variant according to the respective [AttributeDefinition](ctp:api:type:AttributeDefinition).
-   *	If provided, these Attributes are selectively merged into the `attributes` of the corresponding [ProductVariant](ctp:api:type:ProductVariant) or [Variant](ctp:api:type:Variant) ([BETA](/offering/compatibility#public-beta)):
+   *	If provided, these Attributes are selectively merged into the `attributes` of the corresponding [ProductVariant](ctp:api:type:ProductVariant) or [Variant](ctp:api:type:Variant):
    *
-   *	- If the ProductVariant or Variant ([BETA](/offering/compatibility#public-beta)) contains an Attribute with the same `name`, its `value` is overwritten. Otherwise, the Attribute and its value are added to the ProductVariant or Variant ([BETA](/offering/compatibility#public-beta)).
+   *	- If the ProductVariant or Variant contains an Attribute with the same `name`, its `value` is overwritten. Otherwise, the Attribute and its value are added to the ProductVariant or Variant.
    *
    *
    */
   readonly attributes?: ProductTailoringAttribute[]
 }
 /**
- *	Either `variantId` or `sku` is required to reference a [ProductVariant](ctp:api:type:ProductVariant) or [Variant](ctp:api:type:Variant) ([BETA](/offering/compatibility#public-beta)) that exists.
+ *	Either `variantId` or `sku` is required to reference a [ProductVariant](ctp:api:type:ProductVariant) or [Variant](ctp:api:type:Variant) that exists.
  *
  */
 export interface ProductTailoringAddAssetAction extends IProductTailoringUpdateAction {
   readonly action: 'addAsset'
   /**
-   *	The `id` of the tailored ProductVariant or Variant ([BETA](/offering/compatibility#public-beta)) to update.
+   *	The `id` of the tailored ProductVariant or Variant to update.
    *
    *
    */
   readonly variantId?: number
   /**
-   *	The `sku` of the tailored ProductVariant or Variant ([BETA](/offering/compatibility#public-beta)) to update.
+   *	The `sku` of the tailored ProductVariant or Variant to update.
    *
    *
    */
@@ -578,19 +578,19 @@ export interface ProductTailoringAddAssetAction extends IProductTailoringUpdateA
   readonly position?: number
 }
 /**
- *	Either `variantId` or `sku` is required to reference a [ProductVariant](ctp:api:type:ProductVariant) or [Variant](ctp:api:type:Variant) ([BETA](/offering/compatibility#public-beta)) that exists. Produces the [ProductTailoringImageAdded](/projects/messages/product-catalog-messages#product-tailoring-image-added) Message.
+ *	Either `variantId` or `sku` is required to reference a [ProductVariant](ctp:api:type:ProductVariant) or [Variant](ctp:api:type:Variant) that exists. Produces the [ProductTailoringImageAdded](/projects/messages/product-catalog-messages#product-tailoring-image-added) Message.
  *
  */
 export interface ProductTailoringAddExternalImageAction extends IProductTailoringUpdateAction {
   readonly action: 'addExternalImage'
   /**
-   *	The `id` of the tailored ProductVariant or Variant ([BETA](/offering/compatibility#public-beta)) to update.
+   *	The `id` of the tailored ProductVariant or Variant to update.
    *
    *
    */
   readonly variantId?: number
   /**
-   *	The `sku` of the tailored ProductVariant or Variant ([BETA](/offering/compatibility#public-beta)) to update.
+   *	The `sku` of the tailored ProductVariant or Variant to update.
    *
    *
    */
@@ -609,20 +609,20 @@ export interface ProductTailoringAddExternalImageAction extends IProductTailorin
   readonly staged?: boolean
 }
 /**
- *	Either `id` or `sku` is required to reference a [ProductVariant](ctp:api:type:ProductVariant) or [Variant](ctp:api:type:Variant) ([BETA](/offering/compatibility#public-beta)) that exists.
+ *	Either `id` or `sku` is required to reference a [ProductVariant](ctp:api:type:ProductVariant) or [Variant](ctp:api:type:Variant) that exists.
  *	Produces the [ProductVariantTailoringAdded](ctp:api:type:ProductVariantTailoringAddedMessage) Message.
  *
  */
 export interface ProductTailoringAddVariantAction extends IProductTailoringUpdateAction {
   readonly action: 'addVariant'
   /**
-   *	The `id` of the tailored ProductVariant or Variant ([BETA](/offering/compatibility#public-beta)) to update.
+   *	The `id` of the tailored ProductVariant or Variant to update.
    *
    *
    */
   readonly id?: number
   /**
-   *	The `sku` of the tailored ProductVariant or Variant ([BETA](/offering/compatibility#public-beta)) to update.
+   *	The `sku` of the tailored ProductVariant or Variant to update.
    *
    *
    */
@@ -728,19 +728,19 @@ export interface ProductTailoringChangeAssetOrderAction extends IProductTailorin
   readonly assetOrder: string[]
 }
 /**
- *	Either `variantId` or `sku` is required to reference a [ProductVariant](ctp:api:type:ProductVariant) or [Variant](ctp:api:type:Variant) ([BETA](/offering/compatibility#public-beta)) that exists.
+ *	Either `variantId` or `sku` is required to reference a [ProductVariant](ctp:api:type:ProductVariant) or [Variant](ctp:api:type:Variant) that exists.
  *
  */
 export interface ProductTailoringMoveImageToPositionAction extends IProductTailoringUpdateAction {
   readonly action: 'moveImageToPosition'
   /**
-   *	The `id` of the tailored ProductVariant or Variant ([BETA](/offering/compatibility#public-beta)) to update.
+   *	The `id` of the tailored ProductVariant or Variant to update.
    *
    *
    */
   readonly variantId?: number
   /**
-   *	The `sku` of the tailored ProductVariant or Variant ([BETA](/offering/compatibility#public-beta)) to update.
+   *	The `sku` of the tailored ProductVariant or Variant to update.
    *
    *
    */
@@ -773,20 +773,20 @@ export interface ProductTailoringPublishAction extends IProductTailoringUpdateAc
   readonly action: 'publish'
 }
 /**
- *	Either `variantId` or `sku` is required to reference a [ProductVariant](ctp:api:type:ProductVariant) or [Variant](ctp:api:type:Variant) ([BETA](/offering/compatibility#public-beta)) that exists.
+ *	Either `variantId` or `sku` is required to reference a [ProductVariant](ctp:api:type:ProductVariant) or [Variant](ctp:api:type:Variant) that exists.
  *	The Asset to remove must be specified using either `assetId` or `assetKey`.
  *
  */
 export interface ProductTailoringRemoveAssetAction extends IProductTailoringUpdateAction {
   readonly action: 'removeAsset'
   /**
-   *	The `id` of the tailored ProductVariant or Variant ([BETA](/offering/compatibility#public-beta)) to update.
+   *	The `id` of the tailored ProductVariant or Variant to update.
    *
    *
    */
   readonly variantId?: number
   /**
-   *	The `sku` of the tailored ProductVariant or Variant ([BETA](/offering/compatibility#public-beta)) to update.
+   *	The `sku` of the tailored ProductVariant or Variant to update.
    *
    *
    */
@@ -811,19 +811,19 @@ export interface ProductTailoringRemoveAssetAction extends IProductTailoringUpda
   readonly assetKey?: string
 }
 /**
- *	Either `variantId` or `sku` is required to reference a [ProductVariant](ctp:api:type:ProductVariant) or [Variant](ctp:api:type:Variant) ([BETA](/offering/compatibility#public-beta)) that exists.
+ *	Either `variantId` or `sku` is required to reference a [ProductVariant](ctp:api:type:ProductVariant) or [Variant](ctp:api:type:Variant) that exists.
  *
  */
 export interface ProductTailoringRemoveImageAction extends IProductTailoringUpdateAction {
   readonly action: 'removeImage'
   /**
-   *	The `id` of the tailored ProductVariant or Variant ([BETA](/offering/compatibility#public-beta)) to update.
+   *	The `id` of the tailored ProductVariant or Variant to update.
    *
    *
    */
   readonly variantId?: number
   /**
-   *	The `sku` of the tailored ProductVariant or Variant ([BETA](/offering/compatibility#public-beta)) to update.
+   *	The `sku` of the tailored ProductVariant or Variant to update.
    *
    *
    */
@@ -849,13 +849,13 @@ export interface ProductTailoringRemoveImageAction extends IProductTailoringUpda
 export interface ProductTailoringRemoveVariantAction extends IProductTailoringUpdateAction {
   readonly action: 'removeVariant'
   /**
-   *	The `id` of the ProductVariant or Variant ([BETA](/offering/compatibility#public-beta)) to remove from the Tailoring.
+   *	The `id` of the ProductVariant or Variant to remove from the Tailoring.
    *
    *
    */
   readonly id?: number
   /**
-   *	The `sku` of the ProductVariant or Variant ([BETA](/offering/compatibility#public-beta)) to remove from the Tailoring.
+   *	The `sku` of the ProductVariant or Variant to remove from the Tailoring.
    *
    *
    */
@@ -1010,7 +1010,7 @@ export interface ProductTailoringSetAssetDescriptionAction extends IProductTailo
    */
   readonly assetKey?: string
   /**
-   *	Value to set. If empty, any existing value will be removed.
+   *	Value to set. If omitted, any existing value is removed.
    *
    *
    */
@@ -1047,7 +1047,7 @@ export interface ProductTailoringSetAssetKeyAction extends IProductTailoringUpda
    */
   readonly assetId: string
   /**
-   *	Value to set. If empty, any existing value will be removed.
+   *	Value to set. If omitted, any existing value is removed.
    *
    *
    */
@@ -1148,14 +1148,14 @@ export interface ProductTailoringSetAssetTagsAction extends IProductTailoringUpd
 export interface ProductTailoringSetAttributeAction extends IProductTailoringUpdateAction {
   readonly action: 'setAttribute'
   /**
-   *	The `id` of the ProductVariant or Variant ([BETA](/offering/compatibility#public-beta)) to update.
+   *	The `id` of the ProductVariant or Variant to update.
    *	Required if `sku` is absent.
    *
    *
    */
   readonly variantId?: number
   /**
-   *	The `sku` of the ProductVariant or Variant ([BETA](/offering/compatibility#public-beta)) to update.
+   *	The `sku` of the ProductVariant or Variant to update.
    *	Required if `variantId` is absent.
    *
    *
@@ -1168,7 +1168,7 @@ export interface ProductTailoringSetAttributeAction extends IProductTailoringUpd
    */
   readonly name: string
   /**
-   *	Value to set for the Attribute. If empty, any existing value will be removed.
+   *	Value to set for the Attribute. If omitted, any existing value is removed.
    *
    *	The [AttributeType](ctp:api:type:AttributeType) determines the format of the Attribute `value` to be provided:
    *
@@ -1205,7 +1205,7 @@ export interface ProductTailoringSetAttributeInAllVariantsAction extends IProduc
    */
   readonly name: string
   /**
-   *	Value to set for the Attributes. If empty, any existing value will be removed.
+   *	Value to set for the Attributes. If omitted, any existing value is removed.
    *
    *	The [AttributeType](ctp:api:type:AttributeType) determines the format of the Attribute `value` to be provided:
    *
@@ -1236,7 +1236,7 @@ export interface ProductTailoringSetAttributeInAllVariantsAction extends IProduc
 export interface ProductTailoringSetDescriptionAction extends IProductTailoringUpdateAction {
   readonly action: 'setDescription'
   /**
-   *	Value to set. If empty, any existing value will be removed.
+   *	Value to set. If omitted, any existing value is removed.
    *
    *
    */
@@ -1249,28 +1249,28 @@ export interface ProductTailoringSetDescriptionAction extends IProductTailoringU
   readonly staged?: boolean
 }
 /**
- *	Either `variantId` or `sku` is required to reference a [ProductVariant](ctp:api:type:ProductVariant) or [Variant](ctp:api:type:Variant) ([BETA](/offering/compatibility#public-beta)) that exists. Produces the [ProductTailoringImagesSet](/projects/messages/product-catalog-messages#product-tailoring-images-set) Message.
+ *	Either `variantId` or `sku` is required to reference a [ProductVariant](ctp:api:type:ProductVariant) or [Variant](ctp:api:type:Variant) that exists. Produces the [ProductTailoringImagesSet](/projects/messages/product-catalog-messages#product-tailoring-images-set) Message.
  *
  */
 export interface ProductTailoringSetExternalImagesAction extends IProductTailoringUpdateAction {
   readonly action: 'setImages'
   /**
-   *	The `id` of the tailored ProductVariant or Variant ([BETA](/offering/compatibility#public-beta)) to update.
+   *	The `id` of the tailored ProductVariant or Variant to update.
    *
    *
    */
   readonly variantId?: number
   /**
-   *	The `sku` of the tailored ProductVariant or Variant ([BETA](/offering/compatibility#public-beta)) to update.
+   *	The `sku` of the tailored ProductVariant or Variant to update.
    *
    *
    */
   readonly sku?: string
   /**
-   *	Images of the tailored ProductVariant or Variant ([BETA](/offering/compatibility#public-beta)).
+   *	Images of the tailored ProductVariant or Variant.
    *
-   *	Don't provide this field if you want to remove all images from the tailored ProductVariant or Variant ([BETA](/offering/compatibility#public-beta)).
-   *	Set to `[]` (empty) if you want to hide all images of the original ProductVariant or Variant ([BETA](/offering/compatibility#public-beta)) on the tailored ProductVariant or Variant ([BETA](/offering/compatibility#public-beta)).
+   *	Don't provide this field if you want to remove all images from the tailored ProductVariant or Variant.
+   *	Set to `[]` (empty) if you want to hide all images of the original ProductVariant or Variant on the tailored ProductVariant or Variant.
    *
    *
    */
@@ -1283,19 +1283,19 @@ export interface ProductTailoringSetExternalImagesAction extends IProductTailori
   readonly staged?: boolean
 }
 /**
- *	Either `variantId` or `sku` is required to reference a [ProductVariant](ctp:api:type:ProductVariant) or [Variant](ctp:api:type:Variant) ([BETA](/offering/compatibility#public-beta)) that exists.
+ *	Either `variantId` or `sku` is required to reference a [ProductVariant](ctp:api:type:ProductVariant) or [Variant](ctp:api:type:Variant) that exists.
  *
  */
 export interface ProductTailoringSetImageLabelAction extends IProductTailoringUpdateAction {
   readonly action: 'setImageLabel'
   /**
-   *	The `sku` of the tailored ProductVariant or Variant ([BETA](/offering/compatibility#public-beta)) to update.
+   *	The `sku` of the tailored ProductVariant or Variant to update.
    *
    *
    */
   readonly sku?: string
   /**
-   *	The `id` of the tailored ProductVariant or Variant ([BETA](/offering/compatibility#public-beta)) to update.
+   *	The `id` of the tailored ProductVariant or Variant to update.
    *
    *
    */
@@ -1307,7 +1307,7 @@ export interface ProductTailoringSetImageLabelAction extends IProductTailoringUp
    */
   readonly imageUrl: string
   /**
-   *	Value to set. If empty, any existing value will be removed.
+   *	Value to set. If omitted, any existing value is removed.
    *
    *
    */
@@ -1326,7 +1326,7 @@ export interface ProductTailoringSetImageLabelAction extends IProductTailoringUp
 export interface ProductTailoringSetKeyAction extends IProductTailoringUpdateAction {
   readonly action: 'setKey'
   /**
-   *	Value to set. Must be unique. If empty, any existing value will be removed.
+   *	Value to set. Must be unique. If omitted, any existing value is removed.
    *
    *
    */
@@ -1338,19 +1338,19 @@ export interface ProductTailoringSetKeyAction extends IProductTailoringUpdateAct
 export interface ProductTailoringSetMetaAttributesAction extends IProductTailoringUpdateAction {
   readonly action: 'setMetaAttributes'
   /**
-   *	Value to set. If empty, any existing value will be removed.
+   *	Value to set. If omitted, any existing value is removed.
    *
    *
    */
   readonly metaTitle?: LocalizedString
   /**
-   *	Value to set. If empty, any existing value will be removed.
+   *	Value to set. If omitted, any existing value is removed.
    *
    *
    */
   readonly metaDescription?: LocalizedString
   /**
-   *	Value to set. If empty, any existing value will be removed.
+   *	Value to set. If omitted, any existing value is removed.
    *
    *
    */
@@ -1365,7 +1365,7 @@ export interface ProductTailoringSetMetaAttributesAction extends IProductTailori
 export interface ProductTailoringSetMetaDescriptionAction extends IProductTailoringUpdateAction {
   readonly action: 'setMetaDescription'
   /**
-   *	Value to set. If empty, any existing value will be removed.
+   *	Value to set. If omitted, any existing value is removed.
    *
    *
    */
@@ -1380,7 +1380,7 @@ export interface ProductTailoringSetMetaDescriptionAction extends IProductTailor
 export interface ProductTailoringSetMetaKeywordsAction extends IProductTailoringUpdateAction {
   readonly action: 'setMetaKeywords'
   /**
-   *	Value to set. If empty, any existing value will be removed.
+   *	Value to set. If omitted, any existing value is removed.
    *
    *
    */
@@ -1395,7 +1395,7 @@ export interface ProductTailoringSetMetaKeywordsAction extends IProductTailoring
 export interface ProductTailoringSetMetaTitleAction extends IProductTailoringUpdateAction {
   readonly action: 'setMetaTitle'
   /**
-   *	Value to set. If empty, any existing value will be removed.
+   *	Value to set. If omitted, any existing value is removed.
    *
    *
    */
@@ -1414,7 +1414,7 @@ export interface ProductTailoringSetMetaTitleAction extends IProductTailoringUpd
 export interface ProductTailoringSetNameAction extends IProductTailoringUpdateAction {
   readonly action: 'setName'
   /**
-   *	Value to set. If empty, any existing value will be removed.
+   *	Value to set. If omitted, any existing value is removed.
    *
    *
    */
@@ -1435,7 +1435,7 @@ export interface ProductTailoringSetProductAttributeAction extends IProductTailo
    */
   readonly name: string
   /**
-   *	Value to set for the Attribute. If empty, then any existing value will be removed.
+   *	Value to set for the Attribute. If omitted, then any existing value is removed.
    *
    *	[AttributeType](ctp:api:type:AttributeType) determines the format of the Attribute `value` to be provided:
    *
@@ -1465,7 +1465,7 @@ export interface ProductTailoringSetProductAttributeAction extends IProductTailo
 export interface ProductTailoringSetSlugAction extends IProductTailoringUpdateAction {
   readonly action: 'setSlug'
   /**
-   *	Value to set. If empty, any existing value will be removed.
+   *	Value to set. If omitted, any existing value is removed.
    *
    *
    */

@@ -134,7 +134,7 @@ export interface FacetRange {
 export type FacetResult = FilteredFacetResult | RangeFacetResult | TermFacetResult
 export interface IFacetResult {
   /**
-   *
+   *	@deprecated
    */
   readonly type: FacetTypes
 }
@@ -249,6 +249,13 @@ export interface Product extends BaseResource {
    *
    */
   readonly taxCategory?: TaxCategoryReference
+  /**
+   *	Key of the tax class of the Product, as defined in the `classRates` of its `taxCategory`.
+   *	Applies to all ProductVariants that do not set their own `taxClass`.
+   *
+   *
+   */
+  readonly taxClass?: string
   /**
    *	[State](ctp:api:type:State) of the Product.
    *
@@ -476,6 +483,14 @@ export interface ProductDraft {
    */
   readonly taxCategory?: TaxCategoryResourceIdentifier
   /**
+   *	Key of the tax class to be assigned to the Product. Applies to all ProductVariants that do not set their own `taxClass`.
+   *
+   *	The Product must have a `taxCategory` that defines the tax class in its `classRates`; otherwise, an [InvalidOperation](ctp:api:type:InvalidOperationError) error is returned.
+   *
+   *
+   */
+  readonly taxClass?: string
+  /**
    *	Used by [Search Term Suggestions](/projects/search-term-suggestions), but is also considered for a [full text search](/projects/product-projection-search#full-text-search) in the Product Projection Search API.
    *
    *
@@ -537,7 +552,7 @@ export interface ProductPagedQueryResponse {
    *	This number is an estimation that is not [strongly consistent](/api/general-concepts#strong-consistency).
    *	This field is returned by default.
    *	For improved performance, calculating this field can be deactivated by using the query parameter `withTotal=false`.
-   *	When the results are filtered with a [Query Predicate](ctp:api:type:QueryPredicate), `total` is subject to a [limit](/api/limits#queries).
+   *	When the results are filtered with a [Query Predicate](/api/predicates/query), `total` is subject to a [limit](/api/limits#queries).
    *
    *
    */
@@ -550,8 +565,7 @@ export interface ProductPagedQueryResponse {
   readonly results: Product[]
 }
 /**
- *
- *	This mode determines the type of Prices used for [price selection](/../api/pricing-and-discounts-overview#price-selection) by Line Items and Products.
+ *	This mode determines the type of Prices used for [price selection](/api/pricing-and-discounts-overview#price-selection) by Line Items and Products.
  *	For more information about the difference between the Prices, see [Pricing](/api/pricing-and-discounts-overview).
  *
  *	In Projects with the [ProductCatalogModel](ctp:api:type:ProductCatalogModel) `Classic`, you can configure the price mode.
@@ -693,6 +707,13 @@ export interface ProductProjection extends BaseResource {
    */
   readonly taxCategory?: TaxCategoryReference
   /**
+   *	Key of the tax class of the [Product](ctp:api:type:Product), as defined in the `classRates` of its `taxCategory`.
+   *	Applies to all ProductVariants that do not set their own `taxClass`.
+   *
+   *
+   */
+  readonly taxClass?: string
+  /**
    *	[State](ctp:api:type:State) of the [Product](ctp:api:type:Product).
    *
    *
@@ -707,7 +728,7 @@ export interface ProductProjection extends BaseResource {
   /**
    *	Indicates whether the Prices of the Product Projection are [embedded](ctp:api:type:Price) or [standalone](ctp:api:type:StandalonePrice).
    *
-   *	When [projecting Prices by Store](/api/projects/productProjections#projection-by-store), the API supports only Embedded Prices (`Embedded`).
+   *	When [projecting Prices by Store](/api/product-catalog-apis-overview#price-projection-by-store), the API supports only Embedded Prices (`Embedded`).
    *
    *
    */
@@ -797,7 +818,7 @@ export interface ProductProjectionPagedSearchResponse {
    *
    *	Only present if at least one `facet` parameter was provided with the search request.
    *
-   *
+   *	@deprecated
    */
   readonly facets?: FacetResults
 }
@@ -899,9 +920,11 @@ export type ProductUpdateAction =
   | ProductSetProductPriceCustomFieldAction
   | ProductSetProductPriceCustomTypeAction
   | ProductSetProductVariantKeyAction
+  | ProductSetProductVariantTaxClassAction
   | ProductSetSearchKeywordsAction
   | ProductSetSkuAction
   | ProductSetTaxCategoryAction
+  | ProductSetTaxClassAction
   | ProductTransitionStateAction
   | ProductUnpublishAction
 export interface IProductUpdateAction {
@@ -953,12 +976,18 @@ export interface ProductVariant {
    */
   readonly attributes?: Attribute[]
   /**
-   *	Only present when [price selection](/api/pricing-and-discounts-overview#price-selection) is applied.
-   *	Cannot be used in a [Query Predicate](ctp:api:type:QueryPredicate).
+   *	Only present when [price selection](/api/pricing-and-discounts-apis-overview#price-selection-in-api-responses) is applied.
+   *	Cannot be used in a [Query Predicate](/api/predicates/query).
    *
    *
    */
   readonly price?: Price
+  /**
+   *	Key of the tax class of the ProductVariant, as defined in the `classRates` of the `taxCategory` of the Product. Overrides the `taxClass` of the Product.
+   *
+   *
+   */
+  readonly taxClass?: string
   /**
    *	Images of the Product Variant.
    *
@@ -988,7 +1017,7 @@ export interface ProductVariant {
   readonly isMatchingVariant?: boolean
   /**
    *	Only available in response to a [Product Projection Search](/api/projects/product-projection-search) request
-   *	with [Product price selection](/api/pricing-and-discounts-overview#product-price-selection).
+   *	with [Product price selection](/api/projects/productProjections#product-price-selection).
    *	Can be used to sort, [filter](ctp:api:type:ProductProjectionSearchFilterScopedPrice), and facet.
    *
    *
@@ -996,14 +1025,14 @@ export interface ProductVariant {
   readonly scopedPrice?: ScopedPrice
   /**
    *	Only available in response to a [Product Projection Search](/api/projects/product-projection-search) request
-   *	with [Product price selection](/api/pricing-and-discounts-overview#product-price-selection).
+   *	with [Product price selection](/api/projects/productProjections#product-price-selection).
    *
    *
    */
   readonly scopedPriceDiscounted?: boolean
   /**
-   *	Only available when [Product price selection](/api/pricing-and-discounts-overview#product-price-selection) is used.
-   *	Cannot be used in a [Query Predicate](ctp:api:type:QueryPredicate).
+   *	Only available when [Product price selection](/api/projects/productProjections#product-price-selection) is used.
+   *	Cannot be used in a [Query Predicate](/api/predicates/query).
    *
    *
    */
@@ -1120,6 +1149,14 @@ export interface ProductVariantDraft {
    */
   readonly attributes?: Attribute[]
   /**
+   *	Key of the tax class of the ProductVariant, as defined in the `classRates` of the `taxCategory` of the Product. Overrides the `taxClass` of the Product.
+   *
+   *	The Product must have a `taxCategory` that defines the tax class in its `classRates`; otherwise, an [InvalidOperation](ctp:api:type:InvalidOperationError) error is returned.
+   *
+   *
+   */
+  readonly taxClass?: string
+  /**
    *	Images for the Product Variant.
    *
    *
@@ -1198,7 +1235,7 @@ export interface TermFacetResult extends IFacetResult {
   /**
    *	Data type to which the facet is applied.
    *
-   *
+   *	@deprecated
    */
   readonly dataType: TermFacetResultType
   /**
@@ -1344,6 +1381,12 @@ export interface ProductAddPriceAction extends IProductUpdateAction {
   /**
    *	Embedded Price to add to the Product Variant.
    *
+   *	If the key of the Price is used by another Embedded Price on the ProductVariant, a [DuplicatePriceKey](ctp:api:type:DuplicatePriceKeyError) error is returned.
+   *
+   *	If this Embedded Price has the same price scope as an existing Embedded Price on the ProductVariant, a [DuplicatePriceScope](ctp:api:type:DuplicatePriceScopeError) error is returned.
+   *
+   *	If this Embedded Price has overlapping validity periods within the same price scope, an [OverlappingPriceValidity](ctp:api:type:OverlappingPriceValidityError) error is returned. An Embedded Price without validity period does not conflict with an Embedded Price defined for a time period.
+   *
    *
    */
   readonly price: PriceDraft
@@ -1366,7 +1409,7 @@ export interface ProductAddToCategoryAction extends IProductUpdateAction {
    */
   readonly category: CategoryResourceIdentifier
   /**
-   *	A string representing a number between 0 and 1. Must start with `0.` and cannot end with `0`. If empty, any existing value will be removed.
+   *	A string representing a number between 0 and 1. Must start with `0.` and cannot end with `0`. If omitted, any existing value is removed.
    *
    *
    */
@@ -1409,6 +1452,14 @@ export interface ProductAddVariantAction extends IProductUpdateAction {
    *
    */
   readonly attributes?: Attribute[]
+  /**
+   *	Key of the tax class of the Product Variant, as defined in the `classRates` of the `taxCategory` of the Product. Overrides the `taxClass` of the Product.
+   *
+   *	If the `taxCategory` of the Product doesn't define the tax class in its `classRates`, an [InvalidOperation](ctp:api:type:InvalidOperationError) error is returned.
+   *
+   *
+   */
+  readonly taxClass?: string
   /**
    *	Whether the new Product Variant is only staged. If `false` the new Product Variant is both current and staged.
    *
@@ -1551,6 +1602,12 @@ export interface ProductChangePriceAction extends IProductUpdateAction {
   readonly priceId: string
   /**
    *	Value to set.
+   *
+   *	If the key of the Price is used by another Embedded Price on the ProductVariant, a [DuplicatePriceKey](ctp:api:type:DuplicatePriceKeyError) error is returned.
+   *
+   *	If the new Embedded Price has the same price scope as another Embedded Price on the ProductVariant, a [DuplicatePriceScope](ctp:api:type:DuplicatePriceScopeError) error is returned.
+   *
+   *	If the new Embedded Price has overlapping validity periods within the same price scope, an [OverlappingPriceValidity](ctp:api:type:OverlappingPriceValidityError) error is returned. An Embedded Price without validity period does not conflict with an Embedded Price defined for a time period.
    *
    *
    */
@@ -1924,7 +1981,7 @@ export interface ProductSetAssetDescriptionAction extends IProductUpdateAction {
    */
   readonly assetKey?: string
   /**
-   *	Value to set. If empty, any existing value will be removed.
+   *	Value to set. If omitted, any existing value is removed.
    *
    *
    */
@@ -1961,7 +2018,7 @@ export interface ProductSetAssetKeyAction extends IProductUpdateAction {
    */
   readonly assetId: string
   /**
-   *	Value to set. If empty, any existing value will be removed.
+   *	Value to set. If omitted, any existing value is removed.
    *
    *
    */
@@ -2078,7 +2135,7 @@ export interface ProductSetAttributeAction extends IProductUpdateAction {
    */
   readonly name: string
   /**
-   *	Value to set for the Attribute. If empty, any existing value will be removed.
+   *	Value to set for the Attribute. If omitted, any existing value is removed.
    *
    *	The [AttributeType](ctp:api:type:AttributeType) determines the format of the Attribute `value` to be provided:
    *
@@ -2112,7 +2169,7 @@ export interface ProductSetAttributeInAllVariantsAction extends IProductUpdateAc
    */
   readonly name: string
   /**
-   *	Value to set for the Attributes. If empty, any existing value will be removed.
+   *	Value to set for the Attributes. If omitted, any existing value is removed.
    *
    *	The [AttributeType](ctp:api:type:AttributeType) determines the format of the Attribute `value` to be provided:
    *
@@ -2144,7 +2201,7 @@ export interface ProductSetCategoryOrderHintAction extends IProductUpdateAction 
    */
   readonly categoryId: string
   /**
-   *	A string representing a number between 0 and 1. Must start with `0.` and cannot end with `0`. If empty, any existing value will be removed.
+   *	A string representing a number between 0 and 1. Must start with `0.` and cannot end with `0`. If omitted, any existing value is removed.
    *
    *
    */
@@ -2163,7 +2220,7 @@ export interface ProductSetCategoryOrderHintAction extends IProductUpdateAction 
 export interface ProductSetDefaultVariantAction extends IProductUpdateAction {
   readonly action: 'setDefaultVariant'
   /**
-   *	The Variant to set as default. If empty, any existing value will be removed.
+   *	The Variant to set as default. If omitted, any existing value is removed.
    *
    *
    */
@@ -2178,7 +2235,7 @@ export interface ProductSetDefaultVariantAction extends IProductUpdateAction {
 export interface ProductSetDescriptionAction extends IProductUpdateAction {
   readonly action: 'setDescription'
   /**
-   *	Value to set. If empty, any existing value will be removed.
+   *	Value to set. If omitted, any existing value is removed.
    *
    *
    */
@@ -2209,7 +2266,7 @@ export interface ProductSetDiscountedPriceAction extends IProductUpdateAction {
    */
   readonly staged?: boolean
   /**
-   *	Value to set. If empty, any existing value will be removed.
+   *	Value to set. If omitted, any existing value is removed.
    *	The referenced [ProductDiscount](ctp:api:type:ProductDiscount) must have the Type `external`, be active, and its predicate must match the referenced Price.
    *
    *
@@ -2241,7 +2298,7 @@ export interface ProductSetImageLabelAction extends IProductUpdateAction {
    */
   readonly imageUrl: string
   /**
-   *	Value to set. If empty, any existing value will be removed.
+   *	Value to set. If omitted, any existing value is removed.
    *
    *
    */
@@ -2256,7 +2313,7 @@ export interface ProductSetImageLabelAction extends IProductUpdateAction {
 export interface ProductSetKeyAction extends IProductUpdateAction {
   readonly action: 'setKey'
   /**
-   *	Value to set. If empty, any existing value will be removed.
+   *	Value to set. If omitted, any existing value is removed.
    *
    *	To update a Product using the [Import API](/api/import-export/overview) and the [Merchant Center](/merchant-center/import-data), the Product `key` must match the pattern `^[A-Za-z0-9_-]{2,256}$`.
    *
@@ -2267,7 +2324,7 @@ export interface ProductSetKeyAction extends IProductUpdateAction {
 export interface ProductSetMetaDescriptionAction extends IProductUpdateAction {
   readonly action: 'setMetaDescription'
   /**
-   *	Value to set. If empty, any existing value will be removed.
+   *	Value to set. If omitted, any existing value is removed.
    *
    *
    */
@@ -2282,7 +2339,7 @@ export interface ProductSetMetaDescriptionAction extends IProductUpdateAction {
 export interface ProductSetMetaKeywordsAction extends IProductUpdateAction {
   readonly action: 'setMetaKeywords'
   /**
-   *	Value to set. If empty, any existing value will be removed.
+   *	Value to set. If omitted, any existing value is removed.
    *
    *
    */
@@ -2297,7 +2354,7 @@ export interface ProductSetMetaKeywordsAction extends IProductUpdateAction {
 export interface ProductSetMetaTitleAction extends IProductUpdateAction {
   readonly action: 'setMetaTitle'
   /**
-   *	Value to set. If empty, any existing value will be removed.
+   *	Value to set. If omitted, any existing value is removed.
    *
    *
    */
@@ -2328,7 +2385,9 @@ export interface ProductSetPriceKeyAction extends IProductUpdateAction {
    */
   readonly staged?: boolean
   /**
-   *	Value to set. If empty, any existing value will be removed.
+   *	Value to set. If omitted, any existing value is removed.
+   *
+   *	If the value is used by another Embedded Price on the same ProductVariant, a [DuplicatePriceKey](ctp:api:type:DuplicatePriceKeyError) error is returned.
    *
    *
    */
@@ -2367,7 +2426,12 @@ export interface ProductSetPricesAction extends IProductUpdateAction {
   readonly sku?: string
   /**
    *	The Embedded Prices to set.
-   *	Each Price must have its unique Price scope (with same currency, country, Customer Group, Channel, `validFrom` and `validUntil`).
+   *
+   *	If any two Embedded Prices in this array have the same key, a [DuplicatePriceKey](ctp:api:type:DuplicatePriceKeyError) error is returned.
+   *
+   *	If any two Embedded Prices in this array have the same price scope, a [DuplicatePriceScope](ctp:api:type:DuplicatePriceScopeError) error is returned.
+   *
+   *	If any two Embedded Prices in this array have overlapping validity periods within the same price scope, an [OverlappingPriceValidity](ctp:api:type:OverlappingPriceValidityError) error is returned. An Embedded Price without validity period does not conflict with an Embedded Price defined for a time period.
    *
    *
    */
@@ -2388,7 +2452,7 @@ export interface ProductSetProductAttributeAction extends IProductUpdateAction {
    */
   readonly name: string
   /**
-   *	Value to set for the Attribute. If empty, any existing value will be removed.
+   *	Value to set for the Attribute. If omitted, any existing value is removed.
    *
    *	The [AttributeType](ctp:api:type:AttributeType) determines the format of the Attribute `value` to be provided:
    *
@@ -2487,13 +2551,45 @@ export interface ProductSetProductVariantKeyAction extends IProductUpdateAction 
    */
   readonly sku?: string
   /**
-   *	Value to set. Must be unique among ProductVariants in the same Product. If empty, any existing value will be removed.
+   *	Value to set. Must be unique among ProductVariants in the same Product. If omitted, any existing value is removed.
    *
    *
    */
   readonly key?: string
   /**
    *	Whether only the staged `key` is set. If `false`, both the current and staged `key` are set.
+   *
+   *
+   */
+  readonly staged?: boolean
+}
+/**
+ *	Either `variantId` or `sku` is required.
+ *	The Product must have a `taxCategory` that defines the tax class in its `classRates`; otherwise, an [InvalidOperation](ctp:api:type:InvalidOperationError) error is returned.
+ *
+ */
+export interface ProductSetProductVariantTaxClassAction extends IProductUpdateAction {
+  readonly action: 'setProductVariantTaxClass'
+  /**
+   *	The `id` of the ProductVariant to update.
+   *
+   *
+   */
+  readonly variantId?: number
+  /**
+   *	The `sku` of the ProductVariant to update.
+   *
+   *
+   */
+  readonly sku?: string
+  /**
+   *	Key of the tax class to set. If omitted, any existing value is removed and the `taxClass` of the Product applies.
+   *
+   *
+   */
+  readonly taxClass?: string
+  /**
+   *	Whether only the staged `taxClass` is set. If `false`, both the current and staged `taxClass` are set.
    *
    *
    */
@@ -2529,7 +2625,7 @@ export interface ProductSetSkuAction extends IProductUpdateAction {
    */
   readonly variantId: number
   /**
-   *	Value to set. Must be unique across all ProductVariants in a Project. If empty, any existing value will be removed.
+   *	Value to set. Must be unique across all ProductVariants in a Project. If omitted, any existing value is removed.
    *
    *
    */
@@ -2544,15 +2640,31 @@ export interface ProductSetSkuAction extends IProductUpdateAction {
 /**
  *	Cannot be staged. Published Products are immediately updated.
  *
+ *	If the Product or any of its Variants uses a `taxClass` that the new TaxCategory does not define, an [InvalidOperation](ctp:api:type:InvalidOperationError) error is returned. This also applies when the TaxCategory is removed.
+ *
  */
 export interface ProductSetTaxCategoryAction extends IProductUpdateAction {
   readonly action: 'setTaxCategory'
   /**
-   *	The Tax Category to set. If empty, any existing value will be removed.
+   *	The Tax Category to set. If omitted, any existing value is removed.
    *
    *
    */
   readonly taxCategory?: TaxCategoryResourceIdentifier
+}
+/**
+ *	Cannot be staged. Published Products are immediately updated.
+ *	The Product must have a `taxCategory` that defines the tax class in its `classRates`; otherwise, an [InvalidOperation](ctp:api:type:InvalidOperationError) error is returned.
+ *
+ */
+export interface ProductSetTaxClassAction extends IProductUpdateAction {
+  readonly action: 'setTaxClass'
+  /**
+   *	Key of the tax class to set. If omitted, any existing value is removed.
+   *
+   *
+   */
+  readonly taxClass?: string
 }
 /**
  *	If the existing [State](ctp:api:type:State) has set `transitions`, there must be a direct transition to the new State. If `transitions` is not set, no validation is performed. Produces the [ProductStateTransition](ctp:api:type:ProductStateTransitionMessage) Message.

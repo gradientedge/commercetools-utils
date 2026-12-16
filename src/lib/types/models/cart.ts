@@ -18,6 +18,8 @@ import {
   BaseResource,
   CentPrecisionMoney,
   CreatedBy,
+  HighPrecisionMoney,
+  HighPrecisionMoneyDraft,
   IReference,
   IResourceIdentifier,
   LastModifiedBy,
@@ -33,6 +35,7 @@ import { CustomerGroupReference, CustomerGroupResourceIdentifier } from './custo
 import { DiscountCodeReference } from './discount-code.js'
 import { Delivery, DeliveryDraft, ItemState, OrderReference, PaymentInfo } from './order.js'
 import { PaymentResourceIdentifier } from './payment.js'
+import { PaymentMethodReference } from './payment-method.js'
 import { ProductVariant } from './product.js'
 import { ProductTailoringUpdateAction } from './product-tailoring.js'
 import { ProductTypeReference } from './product-type.js'
@@ -51,10 +54,68 @@ import {
 } from './shipping-method.js'
 import { ShoppingListResourceIdentifier } from './shopping-list.js'
 import { StoreKeyReference, StoreResourceIdentifier } from './store.js'
-import { SubRate, TaxCategoryReference, TaxCategoryResourceIdentifier, TaxRate } from './tax-category.js'
+import {
+  SubRate,
+  TaxCategoryReference,
+  TaxCategoryResourceIdentifier,
+  TaxRate,
+  TaxRoundingTarget,
+} from './tax-category.js'
 import { CustomFields, CustomFieldsDraft, FieldContainer, TypeResourceIdentifier } from './type.js'
 import { WarningObject } from './warning.js'
 
+/**
+ *	Share of the Order total that a [RecurringPaymentAllocation](ctp:api:type:RecurringPaymentAllocation) covers.
+ *
+ */
+export type Allocation = AbsoluteAllocation | RelativeAllocation
+export interface IAllocation {
+  /**
+   *	Type of the Allocation.
+   *
+   *
+   */
+  readonly type: string
+}
+/**
+ *	Allocates a fixed amount of the Order total to a Payment Method.
+ *
+ */
+export interface AbsoluteAllocation extends IAllocation {
+  readonly type: 'Absolute'
+  /**
+   *	Amount of the Order total allocated to the Payment Method.
+   *
+   *
+   */
+  readonly amount: HighPrecisionMoney
+}
+/**
+ *	Draft type that stores the share of the Order total that a [PaymentAllocationDraft](ctp:api:type:PaymentAllocationDraft) covers.
+ *
+ */
+export type AllocationDraft = AbsoluteAllocationDraft | RelativeAllocationDraft
+export interface IAllocationDraft {
+  /**
+   *	Type of the Allocation.
+   *
+   *
+   */
+  readonly type: string
+}
+/**
+ *	Allocates a fixed amount of the Order total to a Payment Method.
+ *
+ */
+export interface AbsoluteAllocationDraft extends IAllocationDraft {
+  readonly type: 'Absolute'
+  /**
+   *	Amount of the Order total allocated to the Payment Method.
+   *
+   *
+   */
+  readonly amount: HighPrecisionMoneyDraft
+}
 export interface Cart extends BaseResource {
   /**
    *	Unique identifier of the Cart.
@@ -87,7 +148,7 @@ export interface Cart extends BaseResource {
    */
   readonly customerEmail?: string
   /**
-   *	[Reference](ctp:api:type:Reference) to the Customer Group of the Customer that the Cart belongs to. Used for [Line Item price selection](/api/pricing-and-discounts-overview#line-item-price-selection).
+   *	[Reference](ctp:api:type:Reference) to the Customer Group of the Customer that the Cart belongs to. Used for [Line Item price selection](/api/pricing-and-discounts-apis-overview#line-item-price-selection).
    *
    *
    */
@@ -138,7 +199,6 @@ export interface Cart extends BaseResource {
    */
   readonly totalPrice: CentPrecisionMoney
   /**
-   *
    *	- For a Cart with `Platform` [TaxMode](ctp:api:type:TaxMode), it is automatically set when a [shipping address is set](ctp:api:type:CartSetShippingAddressAction). For Carts with `Multiple` [ShippingMode](ctp:api:type:ShippingMode), all Line Items and Custom Line Items must be fully distributed between the Shipping Methods (via `shippingDetails`), otherwise `taxedPrice` is not automatically set.
    *	- For a Cart with `External` [TaxMode](ctp:api:type:TaxMode), it is automatically set when `shippingAddress` and external Tax Rates for all Line Items, Custom Line Items, and Shipping Methods in the Cart are set. For Carts with `Multiple` [ShippingMode](ctp:api:type:ShippingMode), all allocations must have their respective tax rates present in `perMethodTaxRate`, otherwise `taxedPrice` is not automatically set.
    *
@@ -261,17 +321,28 @@ export interface Cart extends BaseResource {
    */
   readonly itemShippingAddresses: Address[]
   /**
-   *	Discount Codes applied to the Cart. A Cart that has `directDiscounts` cannot have `discountCodes`.
+   *	Discount Codes applied to the Cart.
+   *
+   *	If `directDiscountsIgnoreCartDiscounts` is `true`, a Cart that has `directDiscounts` cannot have `discountCodes`.
    *
    *
    */
   readonly discountCodes: DiscountCodeInfo[]
   /**
-   *	Direct Discounts added to the Cart. A Cart that has `discountCodes` cannot have `directDiscounts`.
+   *	Direct Discounts added to the Cart.
+   *
+   *	If `directDiscountsIgnoreCartDiscounts` is `true`, a Cart that has `discountCodes` cannot have `directDiscounts`.
    *
    *
    */
   readonly directDiscounts: DirectDiscount[]
+  /**
+   *	- If `true`, only [Direct Discounts](ctp:api:type:DirectDiscount) apply to the Cart. Matching [Cart Discounts](ctp:api:type:CartDiscount) are ignored, and Discount Codes cannot be added.
+   *	- If `false`, Cart Discounts, Discount Codes, and Direct Discounts apply to the Cart.
+   *
+   *
+   */
+  readonly directDiscountsIgnoreCartDiscounts?: boolean
   /**
    *	Automatically set when a Line Item with `GiftLineItem` [LineItemMode](ctp:api:type:LineItemMode) is [removed](ctp:api:type:CartRemoveLineItemAction) from the Cart.
    *
@@ -285,7 +356,7 @@ export interface Cart extends BaseResource {
    */
   readonly paymentInfo?: PaymentInfo
   /**
-   *	Used for [Line Item price selection](/api/pricing-and-discounts-overview#line-item-price-selection).
+   *	Used for [Line Item price selection](/api/pricing-and-discounts-apis-overview#line-item-price-selection).
    *
    *
    */
@@ -308,6 +379,12 @@ export interface Cart extends BaseResource {
    *
    */
   readonly custom?: CustomFields
+  /**
+   *	Determines how the Orders generated by a [RecurringOrder](ctp:api:type:RecurringOrder) based on this Cart are paid for. Only evaluated on Carts with the `RecurringOrder` [CartOrigin](ctp:api:type:CartOrigin).
+   *
+   *
+   */
+  readonly recurringPaymentConfiguration?: RecurringPaymentConfiguration
   /**
    *	Indicates if a combination of discount types can apply on a Cart.
    *
@@ -390,7 +467,7 @@ export interface CartDraft {
    */
   readonly customerEmail?: string
   /**
-   *	[ResourceIdentifier](ctp:api:type:ResourceIdentifier) to the Customer Group of the Customer that the Cart belongs to. Used for [Line Item price selection](/api/pricing-and-discounts-overview#line-item-price-selection).
+   *	[ResourceIdentifier](ctp:api:type:ResourceIdentifier) to the Customer Group of the Customer that the Cart belongs to. Used for [Line Item price selection](/api/pricing-and-discounts-apis-overview#line-item-price-selection).
    *
    *	You can set either a `customerId` or a `customerGroup`.
    *	If the Customer referenced in `customerId` belongs to a Customer Group then `customerGroup` is set automatically.
@@ -526,7 +603,14 @@ export interface CartDraft {
    */
   readonly discountCodes?: string[]
   /**
-   *	Used for [Line Item price selection](/api/pricing-and-discounts-overview#line-item-price-selection).
+   *	- If set to `true`, only [Direct Discounts](ctp:api:type:DirectDiscount) apply to the Cart. Matching [Cart Discounts](ctp:api:type:CartDiscount) are ignored, and Discount Codes cannot be added.
+   *	- If set to `false`, Cart Discounts, Discount Codes, and Direct Discounts apply to the Cart.
+   *
+   *
+   */
+  readonly directDiscountsIgnoreCartDiscounts?: boolean
+  /**
+   *	Used for [Line Item price selection](/api/pricing-and-discounts-apis-overview#line-item-price-selection).
    *	If used for [Create Cart in Store](ctp:api:endpoint:/{projectKey}/in-store/carts:POST), the provided country must be one of the [Store's](ctp:api:type:Store) `countries`.
    *
    *
@@ -588,7 +672,7 @@ export interface CartLock {
   readonly clientId: string
 }
 /**
- *	Determines how to manually merge an anonymous Cart with an existing Customer Cart. For more information about merge mode behaviors, merge rules, and tax recalculation, see [Merge a Cart](/api/carts-orders-overview#merge-a-cart).
+ *	Determines how to manually merge an anonymous Cart with an existing Customer Cart. For more information about merge mode behaviors, merge rules, and tax recalculation, see [Merge a Cart](/api/carts-orders-apis-overview#merge-a-cart).
  *
  */
 export enum CartMergeModeValues {
@@ -721,6 +805,7 @@ export type CartUpdateAction =
   | CartAddItemShippingAddressAction
   | CartAddLineItemAction
   | CartAddPaymentAction
+  | CartAddRecurringPaymentAllocationAction
   | CartAddShippingMethodAction
   | CartAddShoppingListAction
   | CartApplyDeltaToCustomLineItemShippingDetailsTargetsAction
@@ -742,6 +827,7 @@ export type CartUpdateAction =
   | CartRemoveItemShippingAddressAction
   | CartRemoveLineItemAction
   | CartRemovePaymentAction
+  | CartRemoveRecurringPaymentAllocationAction
   | CartRemoveShippingMethodAction
   | CartSetAnonymousIdAction
   | CartSetBillingAddressAction
@@ -764,6 +850,8 @@ export type CartUpdateAction =
   | CartSetCustomerIdAction
   | CartSetDeleteDaysAfterLastModificationAction
   | CartSetDirectDiscountsAction
+  | CartSetDirectDiscountsIgnoreCartDiscountsAction
+  | CartSetEstimatedDeliveryAction
   | CartSetItemShippingAddressCustomFieldAction
   | CartSetItemShippingAddressCustomTypeAction
   | CartSetKeyAction
@@ -780,6 +868,8 @@ export type CartUpdateAction =
   | CartSetLineItemTotalPriceAction
   | CartSetLocaleAction
   | CartSetPurchaseOrderNumberAction
+  | CartSetRecurringPaymentConfigurationAction
+  | CartSetRecurringPaymentStrategyAction
   | CartSetReservationExpirationInMinutesAction
   | CartSetShippingAddressAction
   | CartSetShippingAddressCustomFieldAction
@@ -1089,11 +1179,20 @@ export interface DirectDiscount {
    *
    */
   readonly target?: CartDiscountTarget
+  /**
+   *	- If `true`, Direct Discounts compete against Product Discounts to apply the [best deal](/api/pricing-and-discounts-overview#best-deal).
+   *	- If `false`, Direct Discounts are ignored when calculating the best deal comparison, and are applied on top of the discount type that offers the best deal.
+   *
+   *	This applies only when the [DiscountCombinationMode](ctp:api:type:DiscountCombinationMode) for the [Project](ctp:api:type:Project) is `BestDeal`.
+   *
+   *
+   */
+  readonly participateInBestDealSelection?: boolean
 }
 /**
  *	Represents a [CartDiscount](ctp:api:type:CartDiscount) that can only be associated with a single Cart or Order.
  *
- *	For an introduction to Direct Discounts and to understand how they work in Composable Commerce, see the [Direct Discounts overview](/pricing-and-discounts-overview#direct-discounts).
+ *	For an introduction to Direct Discounts and to understand how they work, see the [Direct Discounts overview](/api/pricing-and-discounts-overview#direct-discounts).
  *
  */
 export interface DirectDiscountDraft {
@@ -1111,6 +1210,15 @@ export interface DirectDiscountDraft {
    *
    */
   readonly target?: CartDiscountTarget
+  /**
+   *	- If set to `true`, Direct Discounts compete against Product Discounts to apply the [best deal](/api/pricing-and-discounts-overview#best-deal).
+   *	- If set to `false`, Direct Discounts are ignored when calculating the best deal comparison, and are applied on top of the discount type that offers the best deal.
+   *
+   *	This applies only when the [DiscountCombinationMode](ctp:api:type:DiscountCombinationMode) for the [Project](ctp:api:type:Project) is `BestDeal`.
+   *
+   *
+   */
+  readonly participateInBestDealSelection?: boolean
 }
 /**
  *	[Reference](ctp:api:type:Reference) to a [DirectDiscount](ctp:api:type:DirectDiscount).
@@ -1206,13 +1314,15 @@ export interface IDiscountTypeCombination {
   readonly type: string
 }
 /**
- *	Indicates if a Product Discount or Cart Discount offers the best deal for a Cart or Order.
+ *	Indicates if a Product Discount, Cart Discount, or Direct Discount offers the best deal for a Cart or Order.
  *
  */
 export interface BestDeal extends IDiscountTypeCombination {
   readonly type: 'BestDeal'
   /**
    *	Discount type that offers the best deal; the value can be `ProductDiscount` or `CartDiscount`.
+   *
+   *	[Direct Discounts](ctp:api:type:DirectDiscount) are indicated as `CartDiscount` when they offer the best deal.
    *
    *
    */
@@ -1227,6 +1337,11 @@ export interface DiscountedLineItemPortion {
   readonly discount: Reference
   /**
    *	Money value of the applicable discount.
+   *
+   *	When a Cart Discount with [CartDiscountPatternTarget](ctp:api:type:CartDiscountPatternTarget) is used:
+   *
+   *	- The value is zero for a (Custom) Line Item matching the `triggerPattern`, indicating it participated in the discount as a trigger.
+   *	- The value is the actual discount amount for a (Custom) Line Item matching the `targetPattern`.
    *
    *
    */
@@ -1291,6 +1406,26 @@ export interface DiscountedTotalPricePortion {
    *
    */
   readonly discountedAmount: TypedMoney
+}
+/**
+ *	Estimated time window during which a shipment is expected to be delivered.
+ *	The window is anchored to the selected Shipping Method and the shipping destination.
+ *
+ */
+export interface EstimatedDelivery {
+  /**
+   *	Date and time (UTC) of the earliest expected delivery.
+   *
+   *
+   */
+  readonly from?: string
+  /**
+   *	Date and time (UTC) of the latest expected delivery.
+   *	When both `from` and `until` are set, `until` must be equal to or later than `from`.
+   *
+   *
+   */
+  readonly until?: string
 }
 export interface ExternalLineItemTotalPrice {
   /**
@@ -1377,9 +1512,15 @@ export interface ExternalTaxRateDraft {
    *
    */
   readonly subRates?: SubRate[]
+  /**
+   *	Determines whether the `taxRoundingMode` of the Cart or Order is applied to the net price or the tax amount when `includedInPrice` is `true`. The field is ignored if `includedInPrice` is `false`.
+   *
+   *
+   */
+  readonly taxRoundingTarget?: TaxRoundingTarget
 }
 /**
- *	Indicates how a [Cart](ctp:api:type:Cart) freeze behaves. For detailed behavior on each of these strategies, see [Freeze a Cart](/api/carts-orders-overview#freeze-a-cart).
+ *	Indicates how a [Cart](ctp:api:type:Cart) freeze behaves. For detailed behavior on each of these strategies, see [Freeze a Cart](/api/carts-orders-apis-overview#freeze-a-cart).
  *
  */
 export enum FreezeStrategyValues {
@@ -1456,6 +1597,8 @@ export interface ItemShippingTarget {
    *	User-defined unique identifier of the Shipping Method in a Cart with `Multiple` [ShippingMode](ctp:api:type:ShippingMode).
    *
    *	It connects Line Item or Custom Line Item quantities with individual Shipping Methods.
+   *
+   *	Required when the Cart has `Multiple` [ShippingMode](ctp:api:type:ShippingMode). Omitting this field in that case returns an [InvalidOperation](ctp:api:type:InvalidOperationError) error.
    *
    */
   readonly shippingMethodKey?: string
@@ -1540,7 +1683,7 @@ export interface LineItem {
    *	Total price of this Line Item equalling `price` multiplied by `quantity`. If the Line Item is discounted, the total price is the `discountedPricePerQuantity` multiplied by `quantity`.
    *	Includes taxes if the [TaxRate](ctp:api:type:TaxRate) `includedInPrice` is `true`.
    *
-   *	If `ExternalPrice` [LineItemPriceMode](#ctp:api:type:LineItemPriceMode) is used with high-precision money, then the total price is rounded by using the `HalfEven` rounding mode.
+   *	If `ExternalPrice` [LineItemPriceMode](ctp:api:type:LineItemPriceMode) is used with high-precision money, then the total price is rounded by using the `HalfEven` rounding mode.
    *
    *
    */
@@ -1570,7 +1713,7 @@ export interface LineItem {
    */
   readonly state: ItemState[]
   /**
-   *	- For a Cart with `Platform` [TaxMode](ctp:api:type:TaxMode), the `taxRate` of Line Items is set automatically once a shipping address is set. The rate is based on the [TaxCategory](ctp:api:type:TaxCategory) that applies for the shipping address.
+   *	- For a Cart with `Platform` [TaxMode](ctp:api:type:TaxMode), the `taxRate` of Line Items is set automatically once a shipping address is set. The rate is based on the [TaxCategory](ctp:api:type:TaxCategory) that applies for the shipping address, and on the `taxClass` of the Variant or, if the Variant has none, of its Product.
    *	- For a Cart with `External` TaxMode, the `taxRate` of Line Items can be set using [ExternalTaxRateDraft](ctp:api:type:ExternalTaxRateDraft).
    *
    *
@@ -1589,7 +1732,7 @@ export interface LineItem {
    */
   readonly supplyChannel?: ChannelReference
   /**
-   *	Used to [select](/api/pricing-and-discounts-overview#line-item-price-selection) a Product Price. The referenced Channel has the `ProductDistribution` [ChannelRoleEnum](ctp:api:type:ChannelRoleEnum).
+   *	Used to [select](/api/pricing-and-discounts-apis-overview#line-item-price-selection) a Product Price. The referenced Channel has the `ProductDistribution` [ChannelRoleEnum](ctp:api:type:ChannelRoleEnum).
    *
    *
    */
@@ -1697,7 +1840,7 @@ export interface LineItemDraft {
    */
   readonly addedAt?: string
   /**
-   *	Used to [select](/api/pricing-and-discounts-overview#line-item-price-selection) a Product Price.
+   *	Used to [select](/api/pricing-and-discounts-apis-overview#line-item-price-selection) a Product Price.
    *	The referenced Channel must have the `ProductDistribution` [ChannelRoleEnum](ctp:api:type:ChannelRoleEnum).
    *
    *	If the Cart is bound to a [Store](ctp:api:type:Store) with `distributionChannels` set,
@@ -1858,6 +2001,125 @@ export interface MethodTaxedPrice {
    *
    */
   readonly taxedPrice?: TaxedItemPrice
+}
+/**
+ *	Draft type that stores the data to create a [RecurringPaymentAllocation](ctp:api:type:RecurringPaymentAllocation).
+ *
+ */
+export interface PaymentAllocationDraft {
+  /**
+   *	Unique identifier of the resulting [RecurringPaymentAllocation](ctp:api:type:RecurringPaymentAllocation) within the [RecurringPaymentConfiguration](ctp:api:type:RecurringPaymentConfiguration).
+   *
+   *
+   */
+  readonly id: string
+  /**
+   *	Payment Method charged for this share of the Order total.
+   *
+   *
+   */
+  readonly paymentMethod: PaymentMethodReference
+  /**
+   *	Share of the Order total charged to the `paymentMethod`.
+   *
+   *
+   */
+  readonly allocation: AllocationDraft
+}
+/**
+ *	Determines how payment for the Orders generated by a [RecurringOrder](ctp:api:type:RecurringOrder) is collected.
+ *
+ */
+export enum PaymentStrategyValues {
+  Checkout = 'Checkout',
+}
+
+export type PaymentStrategy = 'Checkout' | (string & {})
+/**
+ *	Assigns a share of the Order total to a specific [PaymentMethod](ctp:api:type:PaymentMethod).
+ *
+ */
+export interface RecurringPaymentAllocation {
+  /**
+   *	Unique identifier of the RecurringPaymentAllocation within the [RecurringPaymentConfiguration](ctp:api:type:RecurringPaymentConfiguration). Use it to remove the allocation with the [Remove RecurringPaymentAllocation](ctp:api:type:CartRemoveRecurringPaymentAllocationAction) update action.
+   *
+   *
+   */
+  readonly id: string
+  /**
+   *	Payment Method charged for this share of the Order total.
+   *
+   *
+   */
+  readonly paymentMethod: PaymentMethodReference
+  /**
+   *	Share of the Order total charged to the `paymentMethod`.
+   *
+   *
+   */
+  readonly allocation: Allocation
+}
+/**
+ *	Determines how the Orders generated by a [RecurringOrder](ctp:api:type:RecurringOrder) are paid for. It is only evaluated on recurring Carts, that is Carts with the `RecurringOrder` [CartOrigin](ctp:api:type:CartOrigin).
+ *
+ */
+export interface RecurringPaymentConfiguration {
+  /**
+   *	Determines how payment is collected for the Orders generated by the Recurring Order.
+   *
+   *
+   */
+  readonly paymentStrategy: PaymentStrategy
+  /**
+   *	Payment Methods charged for the Orders generated by the RecurringOrder, and the share of the Order total charged to each of them.
+   *
+   *
+   */
+  readonly paymentAllocations: RecurringPaymentAllocation[]
+}
+/**
+ *	Draft type that stores the data to create a [RecurringPaymentConfiguration](ctp:api:type:RecurringPaymentConfiguration).
+ *
+ */
+export interface RecurringPaymentConfigurationDraft {
+  /**
+   *	Determines how payment is collected for the Orders generated by the Recurring Order.
+   *
+   *
+   */
+  readonly paymentStrategy: PaymentStrategy
+  /**
+   *	Payment Methods charged for the Orders generated by the Recurring Order, and the share of the Order total charged to each of them.
+   *
+   *
+   */
+  readonly paymentAllocations: PaymentAllocationDraft[]
+}
+/**
+ *	Allocates a percentage of the Order total to a Payment Method.
+ *
+ */
+export interface RelativeAllocation extends IAllocation {
+  readonly type: 'Relative'
+  /**
+   *	Percentage of the Order total allocated to the Payment Method. For example, `100` allocates the entire Order total.
+   *
+   *
+   */
+  readonly percentage: number
+}
+/**
+ *	Allocates a percentage of the Order total to a Payment Method.
+ *
+ */
+export interface RelativeAllocationDraft extends IAllocationDraft {
+  readonly type: 'Relative'
+  /**
+   *	Percentage of the Order total allocated to the Payment Method. For example, `100` allocates the entire Order total.
+   *
+   *
+   */
+  readonly percentage: number
 }
 /**
  *	Used for [replicating an existing Cart](ctp:api:endpoint:/{projectKey}/carts/replicate:POST) or Order.
@@ -2041,9 +2303,16 @@ export interface ShippingInfo {
    *
    */
   readonly shippingMethodState: ShippingMethodState
+  /**
+   *	Estimated time window during which the shipment is expected to be delivered.
+   *	This value is removed if the Cart's `shippingAddress` changes.
+   *
+   *
+   */
+  readonly estimatedDelivery?: EstimatedDelivery
 }
 /**
- *	Determines whether the selected [ShippingMethod](ctp:api:type:ShippingMethod) is allowed for the Cart. For more information, see [Predicates](/shipping-delivery-overview#predicates).
+ *	Determines whether the selected [ShippingMethod](ctp:api:type:ShippingMethod) is allowed for the Cart. For more information, see [Predicates](/shipping-delivery-apis-overview#predicates).
  *
  */
 export enum ShippingMethodStateValues {
@@ -2125,7 +2394,7 @@ export interface Stacking extends IDiscountTypeCombination {
   readonly type: 'Stacking'
 }
 /**
- *	Determines in which [Tax calculation mode](/carts-orders-overview#tax-calculation-mode) taxed prices are calculated.
+ *	Determines in which [Tax calculation mode](/carts-orders-apis-overview#tax-calculation-mode) taxed prices are calculated.
  *
  */
 export enum TaxCalculationModeValues {
@@ -2482,13 +2751,13 @@ export interface CartAddItemShippingAddressAction extends ICartUpdateAction {
  *	If the Cart contains a [LineItem](ctp:api:type:LineItem) for a Product Variant with the same [LineItemMode](ctp:api:type:LineItemMode), [Custom Fields](ctp:api:type:CustomFields), supply and distribution channel, then only the quantity of the existing Line Item is increased.
  *	If [LineItem](ctp:api:type:LineItem) `shippingDetails` is set, it is merged. All addresses will be present afterwards and, for address keys present in both shipping details, the quantity will be summed up.
  *	A new Line Item is added when the `externalPrice` or `externalTotalPrice` is set in this update action.
- *	The [LineItem](ctp:api:type:LineItem) price is set as described in [Line Item price selection](/api/pricing-and-discounts-overview#line-item-price-selection).
+ *	The [LineItem](ctp:api:type:LineItem) price is set as described in [Line Item price selection](/api/pricing-and-discounts-apis-overview#line-item-price-selection).
  *
  *	If the Tax Rate is not set, a [MissingTaxRateForCountry](ctp:api:type:MissingTaxRateForCountryError) error is returned.
  *
  *	If the Line Items do not have a Price according to the [Product](ctp:api:type:Product) `priceMode` value for a selected currency and/or country, Customer Group, or Channel, a [MatchingPriceNotFound](ctp:api:type:MatchingPriceNotFoundError) error is returned.
  *
- *	The Product Variant that is to be added as a Line Item must be [available in a Store](/api/project-configuration-overview#products-available-in-store), otherwise an [InvalidInput](ctp:api:type:InvalidInputError) error is returned.
+ *	The Product Variant that is to be added as a Line Item must be [available in a Store](/api/project-configuration-apis-overview#products-available-in-store), otherwise an [InvalidInput](ctp:api:type:InvalidInputError) error is returned.
  *
  */
 export interface CartAddLineItemAction extends ICartUpdateAction {
@@ -2509,7 +2778,7 @@ export interface CartAddLineItemAction extends ICartUpdateAction {
   readonly productId?: string
   /**
    *	`id` of the [ProductVariant](ctp:api:type:ProductVariant) in the Product.
-   *	If not provided, the Master Variant is used.
+   *	If omitted, the Master Variant is used.
    *
    *	Either the `productId` and `variantId`, or `sku` must be provided.
    *
@@ -2540,7 +2809,7 @@ export interface CartAddLineItemAction extends ICartUpdateAction {
    */
   readonly addedAt?: string
   /**
-   *	Used to [select](/api/pricing-and-discounts-overview#line-item-price-selection) a Product Price.
+   *	Used to [select](/api/pricing-and-discounts-apis-overview#line-item-price-selection) a Product Price.
    *	The Channel must have the `ProductDistribution` [ChannelRoleEnum](ctp:api:type:ChannelRoleEnum).
    *	If the Cart is bound to a [Store](ctp:api:type:Store) with `distributionChannels` set, the Channel must match one of the Store's distribution channels.
    *
@@ -2617,6 +2886,31 @@ export interface CartAddPaymentAction extends ICartUpdateAction {
   readonly payment: PaymentResourceIdentifier
 }
 /**
+ *	Adds a [RecurringPaymentAllocation](ctp:api:type:RecurringPaymentAllocation) to the `paymentAllocations` of the [RecurringPaymentConfiguration](ctp:api:type:RecurringPaymentConfiguration).
+ *
+ */
+export interface CartAddRecurringPaymentAllocationAction extends ICartUpdateAction {
+  readonly action: 'addRecurringPaymentAllocation'
+  /**
+   *	Unique identifier of the new [RecurringPaymentAllocation](ctp:api:type:RecurringPaymentAllocation) within the [RecurringPaymentConfiguration](ctp:api:type:RecurringPaymentConfiguration).
+   *
+   *
+   */
+  readonly id: string
+  /**
+   *	Payment Method charged for this share of the Order total.
+   *
+   *
+   */
+  readonly paymentMethod: PaymentMethodReference
+  /**
+   *	Share of the Order total charged to the `paymentMethod`.
+   *
+   *
+   */
+  readonly allocation: AllocationDraft
+}
+/**
  *	Adds a Shipping Method for a specified shipping address to a Cart with `Multiple` [ShippingMode](ctp:api:type:ShippingMode).
  *
  */
@@ -2674,6 +2968,12 @@ export interface CartAddShippingMethodAction extends ICartUpdateAction {
    *
    */
   readonly custom?: CustomFieldsDraft
+  /**
+   *	Estimated time window during which this shipment is expected to be delivered.
+   *
+   *
+   */
+  readonly estimatedDelivery?: EstimatedDelivery
 }
 /**
  *	Adds all [LineItems](ctp:api:type:LineItem) of a [ShoppingList](ctp:api:type:ShoppingList) to the Cart.
@@ -2837,7 +3137,7 @@ export interface CartChangeCustomLineItemQuantityAction extends ICartUpdateActio
  *	use this update action in combination with the [Set LineItem ShippingDetails](ctp:api:type:CartSetLineItemShippingDetailsAction) update action
  *	in a single Cart update command.
  *
- *	The [LineItem](ctp:api:type:LineItem) price is set as described in [Line Item price selection](/api/pricing-and-discounts-overview#line-item-price-selection).
+ *	The [LineItem](ctp:api:type:LineItem) price is set as described in [Line Item price selection](/api/pricing-and-discounts-apis-overview#line-item-price-selection).
  *
  *	This action is subject to [InventoryEntry](ctp:api:type:InventoryEntry) min/max restrictions when applicable. For more information, see [Quantity limits](/api/inventory-overview#quantity-limits).
  *
@@ -2897,7 +3197,7 @@ export interface CartChangeLineItemsOrderAction extends ICartUpdateAction {
   readonly lineItemOrder: string[]
 }
 /**
- *	Changing the price rounding mode leads to [recalculation of taxes](/api/carts-orders-overview#taxes).
+ *	Changing the price rounding mode leads to [recalculation of taxes](/api/carts-orders-apis-overview#taxes).
  *
  */
 export interface CartChangePriceRoundingModeAction extends ICartUpdateAction {
@@ -2910,7 +3210,7 @@ export interface CartChangePriceRoundingModeAction extends ICartUpdateAction {
   readonly priceRoundingMode: RoundingMode
 }
 /**
- *	Changing the tax calculation mode leads to [recalculation of taxes](/api/carts-orders-overview#taxes).
+ *	Changing the tax calculation mode leads to [recalculation of taxes](/api/carts-orders-apis-overview#taxes).
  *
  */
 export interface CartChangeTaxCalculationModeAction extends ICartUpdateAction {
@@ -2937,7 +3237,7 @@ export interface CartChangeTaxModeAction extends ICartUpdateAction {
   readonly taxMode: TaxMode
 }
 /**
- *	Changing the tax rounding mode leads to [recalculation of taxes](/api/carts-orders-overview#taxes).
+ *	Changing the tax rounding mode leads to [recalculation of taxes](/api/carts-orders-apis-overview#taxes).
  *
  */
 export interface CartChangeTaxRoundingModeAction extends ICartUpdateAction {
@@ -2950,7 +3250,6 @@ export interface CartChangeTaxRoundingModeAction extends ICartUpdateAction {
   readonly taxRoundingMode: RoundingMode
 }
 /**
- *
  *	Freezes the Cart based on the provided [FreezeStrategy](ctp:api:type:FreezeStrategy).
  *
  *	The following behavior occurs:
@@ -2971,7 +3270,7 @@ export interface CartFreezeCartAction extends ICartUpdateAction {
   readonly strategy?: FreezeStrategy
 }
 /**
- *	[Locks](/api/carts-orders-overview#lock-a-cart) a Cart, preventing all updates from API Clients without an elevated [OAuth 2.0 Scope](/api/scopes).
+ *	[Locks](/api/carts-orders-apis-overview#lock-a-cart) a Cart, preventing all updates from API Clients without an elevated [OAuth 2.0 Scope](/api/scopes).
  *	This action sets the Cart's `lock` [field](/projects/carts#cart) which identifies the API Client that locked the Cart and when the lock was applied.
  *	This action requires an additional OAuth 2.0 Scope `manage_locked_carts`.
  *
@@ -2982,7 +3281,7 @@ export interface CartLockCartAction extends ICartUpdateAction {
   readonly action: 'lockCart'
 }
 /**
- *	This update action does not set any Cart field in particular, but it triggers several [Cart updates](/api/carts-orders-overview#update-a-cart)
+ *	This update action does not set any Cart field in particular, but it triggers several [Cart updates](/api/carts-orders-apis-overview#update-a-cart)
  *	to bring prices and discounts to the latest state. Those can become stale over time when no Cart updates have been performed for a while and
  *	prices on related Products have changed in the meanwhile.
  *
@@ -3044,7 +3343,7 @@ export interface CartRemoveItemShippingAddressAction extends ICartUpdateAction {
   readonly addressKey: string
 }
 /**
- *	The [LineItem](ctp:api:type:LineItem) price is updated as described in [Line Item price selection](/api/pricing-and-discounts-overview#line-item-price-selection).
+ *	The [LineItem](ctp:api:type:LineItem) price is updated as described in [Line Item price selection](/api/pricing-and-discounts-apis-overview#line-item-price-selection).
  *
  */
 export interface CartRemoveLineItemAction extends ICartUpdateAction {
@@ -3099,6 +3398,19 @@ export interface CartRemovePaymentAction extends ICartUpdateAction {
   readonly payment: PaymentResourceIdentifier
 }
 /**
+ *	Removes a [RecurringPaymentAllocation](ctp:api:type:RecurringPaymentAllocation) from the `paymentAllocations` of the [RecurringPaymentConfiguration](ctp:api:type:RecurringPaymentConfiguration).
+ *
+ */
+export interface CartRemoveRecurringPaymentAllocationAction extends ICartUpdateAction {
+  readonly action: 'removeRecurringPaymentAllocation'
+  /**
+   *	`id` of the [RecurringPaymentAllocation](ctp:api:type:RecurringPaymentAllocation) to remove.
+   *
+   *
+   */
+  readonly id: string
+}
+/**
  *	Removes a Shipping Method from a Cart that has the `Multiple` [ShippingMode](ctp:api:type:ShippingMode).
  *
  */
@@ -3119,7 +3431,7 @@ export interface CartSetAnonymousIdAction extends ICartUpdateAction {
   readonly action: 'setAnonymousId'
   /**
    *	Value to set.
-   *	If empty, any existing value is removed.
+   *	If omitted, any existing value is removed.
    *
    *
    */
@@ -3128,8 +3440,9 @@ export interface CartSetAnonymousIdAction extends ICartUpdateAction {
 export interface CartSetBillingAddressAction extends ICartUpdateAction {
   readonly action: 'setBillingAddress'
   /**
-   *	Value to set.
-   *	If empty, any existing value is removed.
+   *	Value to set. It replaces the entire address, including [Custom Fields](ctp:api:type:CustomFields) if `custom` is not included. To preserve Custom Fields, include the `custom` object in the request.
+   *
+   *	If omitted, any existing value is removed.
    *
    *
    */
@@ -3211,7 +3524,7 @@ export interface CartSetCountryAction extends ICartUpdateAction {
   readonly action: 'setCountry'
   /**
    *	Value to set.
-   *	If empty, any existing value is removed.
+   *	If omitted, any existing value is removed.
    *
    *	If the Cart is bound to a `store`, the provided value must be included in the [Store's](ctp:api:type:Store) `countries`.
    *	Otherwise a [CountryNotConfiguredInStore](ctp:api:type:CountryNotConfiguredInStoreError) error is returned.
@@ -3317,7 +3630,7 @@ export interface CartSetCustomLineItemRecurrenceInfoAction extends ICartUpdateAc
   readonly customLineItemKey?: string
   /**
    *	Value to set.
-   *	If empty, any existing value will be removed.
+   *	If omitted, any existing value is removed.
    *
    *
    */
@@ -3339,7 +3652,7 @@ export interface CartSetCustomLineItemShippingDetailsAction extends ICartUpdateA
   readonly customLineItemKey?: string
   /**
    *	Value to set.
-   *	If empty, any existing value is removed.
+   *	If omitted, any existing value is removed.
    *
    *
    */
@@ -3365,7 +3678,7 @@ export interface CartSetCustomLineItemTaxAmountAction extends ICartUpdateAction 
   readonly customLineItemKey?: string
   /**
    *	Value to set.
-   *	If empty, any existing value is removed.
+   *	If omitted, any existing value is removed.
    *
    *
    */
@@ -3398,7 +3711,7 @@ export interface CartSetCustomLineItemTaxRateAction extends ICartUpdateAction {
   readonly customLineItemKey?: string
   /**
    *	Value to set.
-   *	If empty, an existing value is removed.
+   *	If omitted, an existing value is removed.
    *
    *
    */
@@ -3419,7 +3732,7 @@ export interface CartSetCustomLineItemTaxRateAction extends ICartUpdateAction {
  *	To unset a custom Shipping Method on a Cart, use the [Set ShippingMethod](ctp:api:type:CartSetShippingMethodAction) update action
  *	without the `shippingMethod` field instead.
  *
- *	This update is not allowed when the Cart is [frozen](/api/carts-orders-overview#freeze-a-cart) with
+ *	This update is not allowed when the Cart is [frozen](/api/carts-orders-apis-overview#freeze-a-cart) with
  *	the `HardFreeze` [FreezeStrategy](ctp:api:type:FreezeStrategy).
  *
  */
@@ -3455,6 +3768,13 @@ export interface CartSetCustomShippingMethodAction extends ICartUpdateAction {
    *
    */
   readonly custom?: CustomFieldsDraft
+  /**
+   *	Estimated time window during which the shipment is expected to be delivered.
+   *	If not set, any existing estimate on the Cart's [ShippingInfo](ctp:api:type:ShippingInfo) is cleared.
+   *
+   *
+   */
+  readonly estimatedDelivery?: EstimatedDelivery
 }
 export interface CartSetCustomTypeAction extends ICartUpdateAction {
   readonly action: 'setCustomType'
@@ -3478,7 +3798,7 @@ export interface CartSetCustomerEmailAction extends ICartUpdateAction {
   readonly action: 'setCustomerEmail'
   /**
    *	Value to set.
-   *	If empty, any existing value is removed.
+   *	If omitted, any existing value is removed.
    *
    *
    */
@@ -3488,14 +3808,14 @@ export interface CartSetCustomerEmailAction extends ICartUpdateAction {
  *	This update action can only be used if a Customer is not assigned to the Cart.
  *	If a Customer is already assigned, the Cart uses the Customer Group of the assigned Customer.
  *
- *	To reflect the new Customer Group, this update action can result in [updates to the Cart](/api/carts-orders-overview#update-a-cart). When this occurs, the following errors can be returned: [MatchingPriceNotFound](ctp:api:type:MatchingPriceNotFoundError) and [MissingTaxRateForCountry](ctp:api:type:MissingTaxRateForCountryError).
+ *	To reflect the new Customer Group, this update action can result in [updates to the Cart](/api/carts-orders-apis-overview#update-a-cart). When this occurs, the following errors can be returned: [MatchingPriceNotFound](ctp:api:type:MatchingPriceNotFoundError) and [MissingTaxRateForCountry](ctp:api:type:MissingTaxRateForCountryError).
  *
  */
 export interface CartSetCustomerGroupAction extends ICartUpdateAction {
   readonly action: 'setCustomerGroup'
   /**
    *	Value to set.
-   *	If empty, any existing value is removed.
+   *	If omitted, any existing value is removed.
    *
    *
    */
@@ -3513,7 +3833,7 @@ export interface CartSetCustomerIdAction extends ICartUpdateAction {
   /**
    *	`id` of an existing [Customer](ctp:api:type:Customer).
    *	If the Customer is assigned to a [CustomerGroup](ctp:api:type:CustomerGroup), this update action also sets the value for the `customerGroup` field.
-   *	If empty, the update action removes the value for both `customerId` and `customerGroup`.
+   *	If omitted, the update action removes the value for both `customerId` and `customerGroup`.
    *
    *
    */
@@ -3531,15 +3851,16 @@ export interface CartSetDeleteDaysAfterLastModificationAction extends ICartUpdat
   readonly action: 'setDeleteDaysAfterLastModification'
   /**
    *	Value to set.
-   *	If not provided, the default value for this field configured in [Project settings](ctp:api:type:CartsConfiguration) is assigned.
+   *	If omitted, the default value for this field configured in [Project settings](ctp:api:type:CartsConfiguration) is assigned.
    *
    *
    */
   readonly deleteDaysAfterLastModification?: number
 }
 /**
- *	Adds a [DirectDiscount](ctp:api:type:DirectDiscount), but only if no [DiscountCode](ctp:api:type:DiscountCode) has been added to the Cart.
- *	Either a Discount Code or a Direct Discount can exist on a Cart at the same time.
+ *	Adds a [DirectDiscount](ctp:api:type:DirectDiscount) to the Cart.
+ *
+ *	If [Cart](ctp:api:type:Cart) `directDiscountsIgnoreCartDiscounts` is `true`, Direct Discounts can only be added when no [DiscountCode](ctp:api:type:DiscountCode) has been added to the Cart.
  *
  */
 export interface CartSetDirectDiscountsAction extends ICartUpdateAction {
@@ -3547,11 +3868,50 @@ export interface CartSetDirectDiscountsAction extends ICartUpdateAction {
   /**
    *	- If set, all existing Direct Discounts are replaced.
    *	  The discounts apply in the order they are added to the list.
-   *	- If empty, all existing Direct Discounts are removed and all affected prices on the Cart or Order are recalculated.
+   *	- If set to an empty array, all existing Direct Discounts are removed and all affected prices on the Cart or Order are recalculated.
    *
    *
    */
   readonly discounts: DirectDiscountDraft[]
+}
+/**
+ *	Determines whether the [Direct Discounts](ctp:api:type:DirectDiscount) on the Cart replace the [Cart Discounts](ctp:api:type:CartDiscount) of the [Project](ctp:api:type:Project), or apply alongside them.
+ *
+ */
+export interface CartSetDirectDiscountsIgnoreCartDiscountsAction extends ICartUpdateAction {
+  readonly action: 'setDirectDiscountsIgnoreCartDiscounts'
+  /**
+   *	- If `true`, only [Direct Discounts](ctp:api:type:DirectDiscount) apply to the Cart. Matching [Cart Discounts](ctp:api:type:CartDiscount) are ignored, and Discount Codes cannot be added.
+   *
+   *	The value can be set to `true` only if the Cart does not have both `discountCodes` and `directDiscounts`.
+   *	- If `false`, Cart Discounts, Discount Codes, and Direct Discounts apply to the Cart.
+   *
+   *
+   */
+  readonly directDiscountsIgnoreCartDiscounts?: boolean
+}
+/**
+ *	Sets the estimated delivery window on the Cart's [ShippingInfo](ctp:api:type:ShippingInfo).
+ *
+ *	This update action produces the [CartEstimatedDeliverySet](ctp:api:type:CartEstimatedDeliverySetMessage) Message.
+ *
+ */
+export interface CartSetEstimatedDeliveryAction extends ICartUpdateAction {
+  readonly action: 'setEstimatedDelivery'
+  /**
+   *	`key` of the [Shipping](ctp:api:type:Shipping) to update.
+   *	This is required and valid only for Carts with `Multiple` [ShippingMode](ctp:api:type:ShippingMode).
+   *	An [InvalidOperation](ctp:api:type:InvalidOperationError) error is returned if `shippingKey` is provided for Carts with `Single` ShippingMode, or omitted for Carts with `Multiple` ShippingMode.
+   *
+   *
+   */
+  readonly shippingKey?: string
+  /**
+   *	Value to set. If empty, any existing value is removed.
+   *
+   *
+   */
+  readonly estimatedDelivery?: EstimatedDelivery
 }
 export interface CartSetItemShippingAddressCustomFieldAction extends ICartUpdateAction {
   readonly action: 'setItemShippingAddressCustomField'
@@ -3604,7 +3964,7 @@ export interface CartSetKeyAction extends ICartUpdateAction {
   readonly action: 'setKey'
   /**
    *	Value to set.
-   *	If empty, any existing key will be removed.
+   *	If omitted, any existing key is removed.
    *
    *
    */
@@ -3670,7 +4030,7 @@ export interface CartSetLineItemCustomTypeAction extends ICartUpdateAction {
   readonly fields?: FieldContainer
 }
 /**
- *	Setting a distribution channel for a [LineItem](ctp:api:type:LineItem) can lead to an updated `price` as described in [Line Item price selection](/api/pricing-and-discounts-overview#line-item-price-selection).
+ *	Setting a distribution channel for a [LineItem](ctp:api:type:LineItem) can lead to an updated `price` as described in [Line Item price selection](/api/pricing-and-discounts-apis-overview#line-item-price-selection).
  *
  */
 export interface CartSetLineItemDistributionChannelAction extends ICartUpdateAction {
@@ -3771,7 +4131,7 @@ export interface CartSetLineItemRecurrenceInfoAction extends ICartUpdateAction {
   readonly lineItemKey?: string
   /**
    *	Value to set.
-   *	If empty, any existing value will be removed.
+   *	If omitted, any existing value is removed.
    *
    *
    */
@@ -3793,7 +4153,7 @@ export interface CartSetLineItemShippingDetailsAction extends ICartUpdateAction 
   readonly lineItemKey?: string
   /**
    *	Value to set.
-   *	If empty, the existing value is removed.
+   *	If omitted, the existing value is removed.
    *
    *
    */
@@ -3848,7 +4208,7 @@ export interface CartSetLineItemTaxAmountAction extends ICartUpdateAction {
   readonly lineItemKey?: string
   /**
    *	Value to set.
-   *	If empty, any existing value is removed.
+   *	If omitted, any existing value is removed.
    *
    *
    */
@@ -3881,7 +4241,7 @@ export interface CartSetLineItemTaxRateAction extends ICartUpdateAction {
   readonly lineItemKey?: string
   /**
    *	Value to set.
-   *	If empty, any existing value is removed.
+   *	If omitted, any existing value is removed.
    *
    *
    */
@@ -3926,7 +4286,7 @@ export interface CartSetLocaleAction extends ICartUpdateAction {
   /**
    *	Value to set.
    *	Must be one of the [Project](ctp:api:type:Project)'s `languages`.
-   *	If empty, any existing value will be removed.
+   *	If omitted, any existing value is removed.
    *
    *
    */
@@ -3940,11 +4300,37 @@ export interface CartSetPurchaseOrderNumberAction extends ICartUpdateAction {
   readonly action: 'setPurchaseOrderNumber'
   /**
    *	Value to set.
-   *	If empty, any existing value is removed.
+   *	If omitted, any existing value is removed.
    *
    *
    */
   readonly purchaseOrderNumber?: string
+}
+/**
+ *	Sets the `paymentStrategy` and the `paymentAllocations` of the [RecurringPaymentConfiguration](ctp:api:type:RecurringPaymentConfiguration) together, replacing any existing configuration.
+ *
+ */
+export interface CartSetRecurringPaymentConfigurationAction extends ICartUpdateAction {
+  readonly action: 'setRecurringPaymentConfiguration'
+  /**
+   *	Value to set. If omitted, any existing value is removed and the Orders generated by the [RecurringOrder](ctp:api:type:RecurringOrder) are created without collecting payment first.
+   *
+   *
+   */
+  readonly recurringPaymentConfiguration?: RecurringPaymentConfigurationDraft
+}
+/**
+ *	Sets the `paymentStrategy` of the [RecurringPaymentConfiguration](ctp:api:type:RecurringPaymentConfiguration) without changing the existing `paymentAllocations`. To set both at once, use the [Set RecurringPaymentConfiguration](ctp:api:type:CartSetRecurringPaymentConfigurationAction) update action.
+ *
+ */
+export interface CartSetRecurringPaymentStrategyAction extends ICartUpdateAction {
+  readonly action: 'setRecurringPaymentStrategy'
+  /**
+   *	New value to set.
+   *
+   *
+   */
+  readonly paymentStrategy: PaymentStrategy
 }
 /**
  *	Sets a new expiration date and time for all [ReserveOnCart](ctp:api:type:InventoryMode) Line Items with a [Reservation](ctp:api:type:Reservation). The Cart will return a [warning](ctp:api:type:WarningObject) for any Reservation that could not be changed.
@@ -3962,7 +4348,7 @@ export interface CartSetReservationExpirationInMinutesAction extends ICartUpdate
 /**
  *	Setting the shipping address also sets the [TaxRate](ctp:api:type:TaxRate) of Line Items and calculates the [TaxedPrice](ctp:api:type:TaxedPrice).
  *
- *	If a matching price cannot be found for the given shipping address during [Line Item price selection](/api/pricing-and-discounts-overview#line-item-price-selection),
+ *	If a matching price cannot be found for the given shipping address during [Line Item price selection](/api/pricing-and-discounts-apis-overview#line-item-price-selection),
  *	a [MissingTaxRateForCountry](ctp:api:type:MissingTaxRateForCountryError) error is returned.
  *
  *	If you want to allow shipping to states inside a country that are not explicitly covered by a TaxRate,
@@ -3973,7 +4359,8 @@ export interface CartSetReservationExpirationInMinutesAction extends ICartUpdate
 export interface CartSetShippingAddressAction extends ICartUpdateAction {
   readonly action: 'setShippingAddress'
   /**
-   *	Value to set.
+   *	Value to set. It replaces the entire address, including [Custom Fields](ctp:api:type:CustomFields) if `custom` is not included. To preserve Custom Fields, include the `custom` object in the request.
+   *
    *	If not set, the shipping address is unset, and the `taxedPrice` and `taxRate` are unset in all Line Items of the Cart.
    *
    *
@@ -4073,14 +4460,14 @@ export interface CartSetShippingCustomTypeAction extends ICartUpdateAction {
 /**
  *	To set the Cart's Shipping Method the Cart must have the `Single` [ShippingMode](ctp:api:type:ShippingMode) and a `shippingAddress`.
  *
- *	This update is not allowed when the Cart is [frozen](/api/carts-orders-overview#freeze-a-cart) with the `HardFreeze` [FreezeStrategy](ctp:api:type:FreezeStrategy).
+ *	This update is not allowed when the Cart is [frozen](/api/carts-orders-apis-overview#freeze-a-cart) with the `HardFreeze` [FreezeStrategy](ctp:api:type:FreezeStrategy).
  *
  */
 export interface CartSetShippingMethodAction extends ICartUpdateAction {
   readonly action: 'setShippingMethod'
   /**
    *	Value to set.
-   *	If empty, any existing value is removed.
+   *	If omitted, any existing value is removed.
    *
    *	[InvalidOperation](ctp:api:type:InvalidOperationError) error is returned in one of the following cases:
    *	  1. If the referenced Shipping Method has a predicate that does not match the Cart.
@@ -4097,6 +4484,13 @@ export interface CartSetShippingMethodAction extends ICartUpdateAction {
    *
    */
   readonly externalTaxRate?: ExternalTaxRateDraft
+  /**
+   *	Estimated time window during which the shipment is expected to be delivered.
+   *	If not set, any existing estimate on the Cart's [ShippingInfo](ctp:api:type:ShippingInfo) is cleared.
+   *
+   *
+   */
+  readonly estimatedDelivery?: EstimatedDelivery
 }
 /**
  *	A Shipping Method tax amount can be set if the Cart has the `ExternalAmount` [TaxMode](ctp:api:type:TaxMode).
@@ -4114,7 +4508,7 @@ export interface CartSetShippingMethodTaxAmountAction extends ICartUpdateAction 
   readonly shippingKey?: string
   /**
    *	Value to set.
-   *	If empty, any existing value is removed.
+   *	If omitted, any existing value is removed.
    *
    *
    */
@@ -4136,7 +4530,7 @@ export interface CartSetShippingMethodTaxRateAction extends ICartUpdateAction {
   readonly shippingKey?: string
   /**
    *	Value to set.
-   *	If empty, any existing value is removed.
+   *	If omitted, any existing value is removed.
    *
    *
    */

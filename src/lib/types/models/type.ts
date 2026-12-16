@@ -320,12 +320,11 @@ export enum ResourceTypeIdValues {
   PaymentInterfaceInteraction = 'payment-interface-interaction',
   PaymentMethod = 'payment-method',
   PaymentMethodInfo = 'payment-method-info',
+  ProductDiscount = 'product-discount',
   ProductPrice = 'product-price',
   ProductSelection = 'product-selection',
-  ProductTailoring = 'product-tailoring',
   Quote = 'quote',
   RecurringOrder = 'recurring-order',
-  Reservation = 'reservation',
   Review = 'review',
   Shipping = 'shipping',
   ShippingMethod = 'shipping-method',
@@ -361,12 +360,11 @@ export type ResourceTypeId =
   | 'payment-interface-interaction'
   | 'payment-method'
   | 'payment-method-info'
+  | 'product-discount'
   | 'product-price'
   | 'product-selection'
-  | 'product-tailoring'
   | 'quote'
   | 'recurring-order'
-  | 'reservation'
   | 'review'
   | 'shipping'
   | 'shipping-method'
@@ -498,7 +496,7 @@ export interface TypePagedQueryResponse {
    *	This number is an estimation that is not [strongly consistent](/api/general-concepts#strong-consistency).
    *	This field is returned by default.
    *	For improved performance, calculating this field can be deactivated by using the query parameter `withTotal=false`.
-   *	When the results are filtered with a [Query Predicate](ctp:api:type:QueryPredicate), `total` is subject to a [limit](/api/limits#queries).
+   *	When the results are filtered with a [Query Predicate](/api/predicates/query), `total` is subject to a [limit](/api/limits#queries).
    *
    *
    */
@@ -524,7 +522,7 @@ export interface TypeReference extends IReference {
   readonly id: string
   /**
    *	Contains the representation of the expanded Type.
-   *	Only present in responses to requests with [Reference Expansion](ctp:api:type:Expansion) for Types.
+   *	Only present in responses to requests with [Reference Expansion](/api/general-concepts#reference-expansion) for Types.
    *
    *
    */
@@ -587,7 +585,9 @@ export type TypeUpdateAction =
   | TypeChangeLocalizedEnumValueLabelAction
   | TypeChangeLocalizedEnumValueOrderAction
   | TypeChangeNameAction
+  | TypeRemoveEnumValuesAction
   | TypeRemoveFieldDefinitionAction
+  | TypeRemoveLocalizedEnumValuesAction
   | TypeSetDescriptionAction
 export interface ITypeUpdateAction {
   /**
@@ -792,6 +792,28 @@ export interface TypeChangeNameAction extends ITypeUpdateAction {
    */
   readonly name: LocalizedString
 }
+/**
+ *	Removes EnumValues from an [EnumType](ctp:api:type:CustomFieldEnumType) FieldDefinition.
+ *	This update action can be used to update an [EnumType](ctp:api:type:CustomFieldEnumType) FieldDefinition and a [SetType](ctp:api:type:CustomFieldSetType) FieldDefinition of [EnumType](ctp:api:type:CustomFieldEnumType).
+ *
+ *	This update action is always allowed, even if the FieldDefinition is `required` and even if a resource still has a Custom Field value referencing one of the removed keys. Existing Custom Field values are not updated or removed by this update action, and are returned unchanged until they are explicitly updated. Note that a subsequent update of a single Custom Field on such a resource can fail, because that update revalidates all Custom Field values on the resource.
+ *
+ */
+export interface TypeRemoveEnumValuesAction extends ITypeUpdateAction {
+  readonly action: 'removeEnumValues'
+  /**
+   *	`name` of the [FieldDefinition](ctp:api:type:FieldDefinition) to update.
+   *
+   *
+   */
+  readonly fieldName: string
+  /**
+   *	Keys of the [EnumValues](ctp:api:type:CustomFieldEnumValue) to remove. An empty array results in no change.
+   *
+   *
+   */
+  readonly keys: string[]
+}
 export interface TypeRemoveFieldDefinitionAction extends ITypeUpdateAction {
   readonly action: 'removeFieldDefinition'
   /**
@@ -802,10 +824,32 @@ export interface TypeRemoveFieldDefinitionAction extends ITypeUpdateAction {
    */
   readonly fieldName: string
 }
+/**
+ *	Removes LocalizedEnumValues from a [LocalizedEnumType](ctp:api:type:CustomFieldLocalizedEnumType) FieldDefinition.
+ *	This update action can be used to update a [LocalizedEnumType](ctp:api:type:CustomFieldLocalizedEnumType) FieldDefinition and a [SetType](ctp:api:type:CustomFieldSetType) FieldDefinition of [LocalizedEnumType](ctp:api:type:CustomFieldLocalizedEnumType).
+ *
+ *	This update action is always allowed, even if the FieldDefinition is `required` and even if a resource still has a Custom Field value referencing one of the removed keys. Existing Custom Field values are not updated or removed by this update action, and are returned unchanged until they are explicitly updated. Note that a subsequent update of a single Custom Field on such a resource can fail, because that update revalidates all Custom Field values on the resource.
+ *
+ */
+export interface TypeRemoveLocalizedEnumValuesAction extends ITypeUpdateAction {
+  readonly action: 'removeLocalizedEnumValues'
+  /**
+   *	`name` of the [FieldDefinition](ctp:api:type:FieldDefinition) to update.
+   *
+   *
+   */
+  readonly fieldName: string
+  /**
+   *	Keys of the [LocalizedEnumValues](ctp:api:type:CustomFieldLocalizedEnumValue) to remove. An empty array results in no change.
+   *
+   *
+   */
+  readonly keys: string[]
+}
 export interface TypeSetDescriptionAction extends ITypeUpdateAction {
   readonly action: 'setDescription'
   /**
-   *	Value to set. If empty, any existing value will be removed.
+   *	Value to set. If omitted, any existing value is removed.
    *
    *
    */

@@ -287,6 +287,12 @@ export interface VariantData {
    */
   readonly sku?: string
   /**
+   *	Key of the tax class of the Variant, as defined in the `classRates` of the `taxCategory` of the Product. Overrides the `taxClass` of the Product.
+   *
+   *
+   */
+  readonly taxClass?: string
+  /**
    *	Images of the Variant.
    *
    *
@@ -337,6 +343,14 @@ export interface VariantDraft {
    */
   readonly publish?: boolean
   /**
+   *	Key of the tax class of the Variant, as defined in the `classRates` of the `taxCategory` of the Product. Overrides the `taxClass` of the Product.
+   *
+   *	The Product must have a `taxCategory` that defines the tax class in its `classRates`; otherwise, an [InvalidOperation](ctp:api:type:InvalidOperationError) error is returned.
+   *
+   *
+   */
+  readonly taxClass?: string
+  /**
    *	Images for the Variant.
    *
    *
@@ -356,18 +370,18 @@ export interface VariantDraft {
   readonly assets?: AssetDraft[]
 }
 /**
- *	[PagedQueryResult](/../api/general-concepts#pagedqueryresult) with results containing an array of [Variant](ctp:api:type:Variant).
+ *	[PagedQueryResult](/api/general-concepts#pagedqueryresult) with results containing an array of [Variant](ctp:api:type:Variant).
  *
  */
 export interface VariantPagedQueryResponse {
   /**
-   *	Number of [results requested](/../api/general-concepts#limit).
+   *	Number of [results requested](/api/general-concepts#limit).
    *
    *
    */
   readonly limit: number
   /**
-   *	Number of [elements skipped](/../api/general-concepts#offset).
+   *	Number of [elements skipped](/api/general-concepts#offset).
    *
    *
    */
@@ -380,10 +394,10 @@ export interface VariantPagedQueryResponse {
   readonly count: number
   /**
    *	Total number of results matching the query.
-   *	This number is an estimation that is not [strongly consistent](/../api/general-concepts#strong-consistency).
+   *	This number is an estimation that is not [strongly consistent](/api/general-concepts#strong-consistency).
    *	This field is returned by default.
    *	Unless absolutely necessary, use the query parameter `withTotal=false` to improve performance by deactivating the calculation of this field.
-   *	When the results are filtered with a [Query Predicate](ctp:api:type:QueryPredicate), `total` is subject to a [limit](/../api/limits#queries).
+   *	When the results are filtered with a [Query Predicate](/api/predicates/query), `total` is subject to a [limit](/api/limits#queries).
    *
    *
    */
@@ -498,7 +512,7 @@ export interface VariantProjection {
    */
   readonly attributes: Attribute[]
   /**
-   *	The selected price based on the [price selection](/../api/projects/productProjections#prices) query parameters.
+   *	The selected price based on the [price selection](/api/projects/productProjections#prices) query parameters.
    *	Only present when price selection parameters are provided.
    *
    *
@@ -513,7 +527,7 @@ export interface VariantProjection {
 }
 export interface VariantProjectionPagedQueryResponse {
   /**
-   *	Number of [results requested](/../api/general-concepts#limit).
+   *	Number of [results requested](/api/general-concepts#limit).
    *
    *
    */
@@ -526,16 +540,16 @@ export interface VariantProjectionPagedQueryResponse {
   readonly count: number
   /**
    *	Total number of results matching the query.
-   *	This number is an estimation that is not [strongly consistent](/../api/general-concepts#strong-consistency).
+   *	This number is an estimation that is not [strongly consistent](/api/general-concepts#strong-consistency).
    *	This field is returned by default.
    *	For improved performance, calculating this field can be deactivated by using the query parameter `withTotal=false`.
-   *	When the results are filtered with a [Query Predicate](/../api/predicates/query), `total` is subject to a [limit](/../api/limits#queries).
+   *	When the results are filtered with a [Query Predicate](/api/predicates/query), `total` is subject to a [limit](/api/limits#queries).
    *
    *
    */
   readonly total?: number
   /**
-   *	Number of [elements skipped](/../api/general-concepts#offset).
+   *	Number of [elements skipped](/api/general-concepts#offset).
    *
    *
    */
@@ -560,14 +574,14 @@ export interface VariantReference extends IReference {
    */
   readonly id: string
   /**
-   *	Contains the representation of the expanded Variant. Only present in responses to requests with [Reference Expansion](/../api/general-concepts#reference-expansion) for Variants.
+   *	Contains the representation of the expanded Variant. Only present in responses to requests with [Reference Expansion](/api/general-concepts#reference-expansion) for Variants.
    *
    *
    */
   readonly obj?: Variant
 }
 /**
- *	[ResourceIdentifier](ctp:api:type:ResourceIdentifier) to a [Variant](ctp:api:type:Variant). Either `id` or `key` is required. If both are set, an [InvalidJsonInput](/../api/errors#invalidjsoninput) error is returned.
+ *	[ResourceIdentifier](ctp:api:type:ResourceIdentifier) to a [Variant](ctp:api:type:Variant). Either `id` or `key` is required. If both are set, an [InvalidJsonInput](ctp:api:type:InvalidJsonInputError) error is returned.
  *
  */
 export interface VariantResourceIdentifier extends IResourceIdentifier {
@@ -622,6 +636,7 @@ export type VariantUpdateAction =
   | VariantSetImagesAction
   | VariantSetKeyAction
   | VariantSetSkuAction
+  | VariantSetTaxClassAction
   | VariantUnpublishAction
 export interface IVariantUpdateAction {
   /**
@@ -835,7 +850,7 @@ export interface VariantSetAssetCustomFieldAction extends IVariantUpdateAction {
    */
   readonly assetKey?: string
   /**
-   *	Name of the [Custom Field](/../api/projects/custom-fields).
+   *	Name of the [Custom Field](/api/projects/custom-fields).
    *
    *
    */
@@ -874,14 +889,14 @@ export interface VariantSetAssetCustomTypeAction extends IVariantUpdateAction {
    */
   readonly assetKey?: string
   /**
-   *	Defines the [Type](ctp:api:type:Type) that extends the Asset with [Custom Fields](/../api/projects/custom-fields).
+   *	Defines the [Type](ctp:api:type:Type) that extends the Asset with [Custom Fields](/api/projects/custom-fields).
    *	If absent, any existing Type and Custom Fields are removed from the Asset.
    *
    *
    */
   readonly type?: TypeResourceIdentifier
   /**
-   *	Sets the [Custom Fields](/../api/projects/custom-fields) fields for the Asset.
+   *	Sets the [Custom Fields](/api/projects/custom-fields) fields for the Asset.
    *
    *
    */
@@ -912,7 +927,7 @@ export interface VariantSetAssetDescriptionAction extends IVariantUpdateAction {
    */
   readonly assetKey?: string
   /**
-   *	Value to set. If empty, any existing value will be removed.
+   *	Value to set. If omitted, any existing value is removed.
    *
    *
    */
@@ -937,7 +952,7 @@ export interface VariantSetAssetKeyAction extends IVariantUpdateAction {
    */
   readonly assetId: string
   /**
-   *	Value to set. If empty, any existing value will be removed.
+   *	Value to set. If omitted, any existing value is removed.
    *
    *
    */
@@ -1037,7 +1052,7 @@ export interface VariantSetAttributeAction extends IVariantUpdateAction {
    */
   readonly name: string
   /**
-   *	Value to set for the Attribute. If empty, any existing value will be removed.
+   *	Value to set for the Attribute. If omitted, any existing value is removed.
    *
    *	The [AttributeType](ctp:api:type:AttributeType) determines the format of the Attribute `value` to be provided:
    *
@@ -1090,7 +1105,7 @@ export interface VariantSetImageLabelAction extends IVariantUpdateAction {
    */
   readonly imageUrl: string
   /**
-   *	Value to set. If empty, any existing value will be removed.
+   *	Value to set. If omitted, any existing value is removed.
    *
    *
    */
@@ -1151,6 +1166,25 @@ export interface VariantSetSkuAction extends IVariantUpdateAction {
   readonly sku?: string
   /**
    *	Whether only the staged `sku` is updated. If `false`, both the current and staged `sku` are updated.
+   *
+   *
+   */
+  readonly staged?: boolean
+}
+/**
+ *	Sets the tax class of the Variant. The Product of the Variant must have a `taxCategory` that defines the tax class in its `classRates`; otherwise, an [InvalidOperation](ctp:api:type:InvalidOperationError) error is returned.
+ *
+ */
+export interface VariantSetTaxClassAction extends IVariantUpdateAction {
+  readonly action: 'setTaxClass'
+  /**
+   *	Key of the tax class to set. If omitted, any existing value is removed and the `taxClass` of the Product applies.
+   *
+   *
+   */
+  readonly taxClass?: string
+  /**
+   *	Whether only the staged `taxClass` is set. If `false`, both the current and staged `taxClass` are set.
    *
    *
    */

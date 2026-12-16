@@ -199,7 +199,7 @@ export interface IBusinessUnit {
   /**
    *	Customer Groups assigned to the Business Unit.
    *
-   *	They are considered during [line Item price selection](/api/pricing-and-discounts-overview#line-item-price-selection), if provided (non-null).
+   *	They are considered during [line Item price selection](/api/pricing-and-discounts-apis-overview#line-item-price-selection), if provided (non-null).
    *
    *
    */
@@ -438,7 +438,7 @@ export interface IBusinessUnitDraft {
   /**
    *	Customer Groups to assign the Business Unit to.
    *
-   *	They are considered during [line Item price selection](/api/pricing-and-discounts-overview#line-item-price-selection), if provided (non-null).
+   *	They are considered during [line Item price selection](/api/pricing-and-discounts-apis-overview#line-item-price-selection), if provided (non-null).
    *
    *
    */
@@ -716,7 +716,7 @@ export interface Company extends IBusinessUnit {
   /**
    *	Customer Groups assigned to the Business Unit.
    *
-   *	They are considered during [line Item price selection](/api/pricing-and-discounts-overview#line-item-price-selection), if provided (non-null).
+   *	They are considered during [line Item price selection](/api/pricing-and-discounts-apis-overview#line-item-price-selection), if provided (non-null).
    *
    *
    */
@@ -898,7 +898,7 @@ export interface CompanyDraft extends IBusinessUnitDraft {
   /**
    *	Customer Groups to assign the Business Unit to.
    *
-   *	They are considered during [line Item price selection](/api/pricing-and-discounts-overview#line-item-price-selection), if provided (non-null).
+   *	They are considered during [line Item price selection](/api/pricing-and-discounts-apis-overview#line-item-price-selection), if provided (non-null).
    *
    *
    */
@@ -1002,7 +1002,7 @@ export interface Division extends IBusinessUnit {
   /**
    *	Customer Groups assigned to the Business Unit.
    *
-   *	They are considered during [line Item price selection](/api/pricing-and-discounts-overview#line-item-price-selection), if provided (non-null).
+   *	They are considered during [line Item price selection](/api/pricing-and-discounts-apis-overview#line-item-price-selection), if provided (non-null).
    *
    *
    */
@@ -1182,7 +1182,7 @@ export interface DivisionDraft extends IBusinessUnitDraft {
   /**
    *	Customer Groups to assign the Business Unit to.
    *
-   *	They are considered during [line Item price selection](/api/pricing-and-discounts-overview#line-item-price-selection), if provided (non-null).
+   *	They are considered during [line Item price selection](/api/pricing-and-discounts-apis-overview#line-item-price-selection), if provided (non-null).
    *
    *
    */
@@ -1597,7 +1597,7 @@ export interface BusinessUnitSetAddressCustomTypeAction extends IBusinessUnitUpd
 export interface BusinessUnitSetAssociatesAction extends IBusinessUnitUpdateAction {
   readonly action: 'setAssociates'
   /**
-   *	The new list of Associates. If empty, existing values will be removed.
+   *	The new list of Associates. Set to an empty array to remove all existing values.
    *
    *
    */
