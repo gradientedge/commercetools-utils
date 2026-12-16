@@ -136,6 +136,12 @@ export interface ShippingMethod extends BaseResource {
    *
    */
   readonly stores: StoreKeyReference[]
+  /**
+   *	Name of the carrier that delivers the parcel, for example `DHL`.
+   *
+   *
+   */
+  readonly carrier?: string
 }
 export interface ShippingMethodDraft {
   /**
@@ -207,6 +213,12 @@ export interface ShippingMethodDraft {
    *
    */
   readonly stores?: StoreResourceIdentifier[]
+  /**
+   *	Name of the carrier that delivers the parcel, for example `DHL`.
+   *
+   *
+   */
+  readonly carrier?: string
 }
 /**
  *	[PagedQueryResult](/general-concepts#pagedqueryresult) with `results` containing an array of [ShippingMethod](ctp:api:type:ShippingMethod).
@@ -311,6 +323,7 @@ export type ShippingMethodUpdateAction =
   | ShippingMethodRemoveShippingRateAction
   | ShippingMethodRemoveStoreAction
   | ShippingMethodRemoveZoneAction
+  | ShippingMethodSetCarrierAction
   | ShippingMethodSetCustomFieldAction
   | ShippingMethodSetCustomTypeAction
   | ShippingMethodSetDescriptionAction
@@ -332,7 +345,7 @@ export interface ShippingRate {
    */
   readonly price: CentPrecisionMoney
   /**
-   *	[Free shipping](/api/shipping-delivery-overview#free-shipping) is applied if the sum of the (Custom) Line Item Prices reaches the specified value.
+   *	[Free shipping](/api/shipping-delivery-apis-overview#free-shipping) is applied if the sum of the (Custom) Line Item Prices reaches the specified value.
    *
    */
   readonly freeAbove?: CentPrecisionMoney
@@ -357,7 +370,7 @@ export interface ShippingRateDraft {
    */
   readonly price: _Money
   /**
-   *	[Free shipping](/api/shipping-delivery-overview#free-shipping) is applied if the sum of the (Custom) Line Item Prices reaches the specified value.
+   *	[Free shipping](/api/shipping-delivery-apis-overview#free-shipping) is applied if the sum of the (Custom) Line Item Prices reaches the specified value.
    *
    */
   readonly freeAbove?: _Money
@@ -407,7 +420,7 @@ export interface CartClassificationTier extends IShippingRatePriceTier {
 export interface CartScoreTier extends IShippingRatePriceTier {
   readonly type: 'CartScore'
   /**
-   *	Abstract value for categorizing a Cart. The range starts at `0`. The default price covers `0`, tiers start at `1`. See [Tiered shipping rates](/api/shipping-delivery-overview#tiered-shipping-rates) for details and examples.
+   *	Abstract value for categorizing a Cart. The range starts at `0`. The default price covers `0`, tiers start at `1`. See [Tiered shipping rates](/api/shipping-delivery-apis-overview#tiered-shipping-rates) for details and examples.
    *
    *
    */
@@ -432,7 +445,6 @@ export interface CartScoreTier extends IShippingRatePriceTier {
   readonly isMatching?: boolean
 }
 /**
- *
  *	The [ShippingRate](ctp:api:type:ShippingRate) maps to the value of the Cart and is used to select a tier.
  *	The value of the [Cart](ctp:api:type:Cart) is the sum of all Line Item totals and Custom Line Item totals (via the `totalPrice` field) after any Product Discounts and Cart Discounts have been applied.
  *	If chosen, it is not possible to set a value for the `shippingRateInput` on the [Cart](ctp:api:type:Cart).
@@ -612,6 +624,14 @@ export interface ShippingMethodRemoveZoneAction extends IShippingMethodUpdateAct
    */
   readonly zone: ZoneResourceIdentifier
 }
+export interface ShippingMethodSetCarrierAction extends IShippingMethodUpdateAction {
+  readonly action: 'setCarrier'
+  /**
+   *	Name of the carrier that delivers the parcel, for example `DHL`. If `carrier` is absent or `null`, it is removed if it exists.
+   *
+   */
+  readonly carrier?: string
+}
 /**
  *	This action sets, overwrites, or removes any existing [Custom Field](/projects/custom-fields) for an existing ShippingMethod.
  *
@@ -654,7 +674,8 @@ export interface ShippingMethodSetCustomTypeAction extends IShippingMethodUpdate
 export interface ShippingMethodSetDescriptionAction extends IShippingMethodUpdateAction {
   readonly action: 'setDescription'
   /**
-   *	Value to set. If empty, any existing value will be removed.
+   *	Value to set. If omitted, any existing value is removed.
+   *
    *
    */
   readonly description?: string
@@ -670,7 +691,8 @@ export interface ShippingMethodSetKeyAction extends IShippingMethodUpdateAction 
 export interface ShippingMethodSetLocalizedDescriptionAction extends IShippingMethodUpdateAction {
   readonly action: 'setLocalizedDescription'
   /**
-   *	Value to set. If empty, any existing value will be removed.
+   *	Value to set. If omitted, any existing value is removed.
+   *
    *
    */
   readonly localizedDescription?: LocalizedString
@@ -678,7 +700,8 @@ export interface ShippingMethodSetLocalizedDescriptionAction extends IShippingMe
 export interface ShippingMethodSetLocalizedNameAction extends IShippingMethodUpdateAction {
   readonly action: 'setLocalizedName'
   /**
-   *	Value to set. If empty, any existing value will be removed.
+   *	Value to set. If omitted, any existing value is removed.
+   *
    *
    */
   readonly localizedName?: LocalizedString
@@ -693,7 +716,7 @@ export interface ShippingMethodSetPredicateAction extends IShippingMethodUpdateA
 }
 /**
  *	Sets the Stores the ShippingMethod is associated with.
- *	If empty, the ShippingMethod becomes a global ShippingMethod.
+ *	Set `stores` to an empty array to make the ShippingMethod a global ShippingMethod.
  *
  */
 export interface ShippingMethodSetStoresAction extends IShippingMethodUpdateAction {
@@ -701,7 +724,7 @@ export interface ShippingMethodSetStoresAction extends IShippingMethodUpdateActi
   /**
    *	ResourceIdentifiers of the Stores to set.
    *	Overrides the current list of Stores.
-   *	If empty, any existing values are removed.
+   *	Set to an empty array to remove all existing values.
    *
    *
    */

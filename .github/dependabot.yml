@@ -12,6 +12,14 @@ updates:
     allow:
       - dependency-type: "direct"
     versioning-strategy: increase
+    # pnpm won't install packages published less than a day ago (minimumReleaseAge)
+    cooldown:
+      default-days: 1
+    groups:
+      npm-minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
 
   - package-ecosystem: "github-actions"
     directory: "/"
@@ -19,3 +27,7 @@ updates:
       interval: "weekly"
       time: "09:00"
       timezone: "Europe/London"
+    groups:
+      github-actions:
+        patterns:
+          - "*"

@@ -14,9 +14,7 @@
     }
   },
   "scripts": {
-    "cz": "cz",
     "clean": "rimraf dist",
-    "watch": "tsc --watch -p tsconfig.esm.json",
     "lint": "eslint './src/**/*.ts' --max-warnings=0",
     "generate-types": "node ./generate-type-exports.mjs",
     "package": "pnpm clean && pnpm build",
@@ -24,7 +22,7 @@
     "prettier": "prettier --check \"**/*.{ts,js,json,graphql}\"",
     "prettify": "prettier --write \"**/*.{ts,js,json,graphql}\"",
     "validate": "pnpm prettier && pnpm lint && pnpm typecheck && pnpm build && pnpm test",
-    "docs": "typedoc --readme ./README.md",
+    "docs": "typedoc",
     "semantic-release": "semantic-release",
     "typecheck": "tsc --noEmit",
     "build": "tsc -p tsconfig.esm.json && pnpm build:commonjs",
@@ -58,16 +56,12 @@
   },
   "homepage": "https://github.com/gradientedge/commercetools-utils#readme",
   "devDependencies": {
-    "@eslint/eslintrc": "3.3.7",
     "@eslint/js": "10.0.1",
     "@sinonjs/fake-timers": "15.5.0",
     "@types/json-stringify-safe": "5.0.3",
     "@types/node": "26.6.12",
-    "@types/qs": "6.15.1",
     "@types/sinonjs__fake-timers": "15.0.1",
     "@types/traverse": "0.6.37",
-    "@typescript-eslint/eslint-plugin": "8.76.0",
-    "@typescript-eslint/parser": "8.76.0",
     "@vitest/coverage-v8": "5.1.2",
     "eslint": "10.17.0",
     "eslint-config-prettier": "10.2.0",
@@ -77,29 +71,16 @@
     "prettier": "3.10.3",
     "rimraf": "6.1.5",
     "semantic-release": "26.0.2",
-    "ts-node": "10.9.2",
     "typedoc": "0.28.20",
     "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0",
     "vitest": "5.1.2"
   },
   "dependencies": {
     "axios": "1.22.0",
     "json-stringify-safe": "5.0.1",
-    "qs": "6.17.2",
     "traverse": "0.6.14",
     "uuid": "14.0.3"
   },
-  "pnpm": {
-    "overrides": {
-      "lodash-es": "4.18.1",
-      "lodash": "4.18.1",
-      "vite": "8.4.4"
-    }
-  },
-  "config": {
-    "commitizen": {
-      "path": "./node_modules/cz-conventional-changelog"
-    }
-  },
-  "packageManager": "pnpm@10.33.2+sha512.a90faf6feeab71ad6c6e57f94e0fe1a12f5dcc22cd754db40ae9593eb6a3e0b6b12e3540218bb37ae083404b1f2ce6db2a4121e979829b4aff94b99f49da1cf8"
+  "packageManager": "pnpm@12.29.0+sha512.deae9ae2928a517c74b622f46829a861265c024d8a26f0900d551a894f026951b8c3a8bfa09cccda152d354adae29fdea33667f67ad6b19c079450a5239a2871"
 }

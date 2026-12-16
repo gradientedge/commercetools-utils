@@ -639,6 +639,23 @@ describe('CommercetoolsApi', () => {
 
         expect(product).toEqual(singleItemResponse)
       })
+
+      it('should send array parameters as repeated keys in the querystring', async () => {
+        nock('https://api.europe-west1.gcp.commercetools.com', {
+          encodedQueryParams: true,
+        })
+          .get('/test-project-key/categories?expand=parent&expand=ancestors%5B*%5D')
+          .reply(200, singleItemResponse)
+        const api = new CommercetoolsApi(defaultConfig)
+
+        const product = await api.queryCategories({
+          params: {
+            expand: ['parent', 'ancestors[*]'],
+          },
+        })
+
+        expect(product).toEqual(singleItemResponse)
+      })
     })
 
     describe('getCategoryParents', () => {

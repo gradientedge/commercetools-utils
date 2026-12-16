@@ -424,7 +424,7 @@ export interface OrderEditSetCommentAction extends IOrderEditUpdateAction {
   readonly action: 'setComment'
   /**
    *	Value to set.
-   *	If empty, any existing value will be removed.
+   *	If omitted, any existing value is removed.
    *
    *
    */
@@ -469,7 +469,7 @@ export interface OrderEditSetKeyAction extends IOrderEditUpdateAction {
   readonly action: 'setKey'
   /**
    *	Value to set.
-   *	If empty, any existing value will be removed.
+   *	If omitted, any existing value is removed.
    *
    *
    */
@@ -661,7 +661,7 @@ export interface StagedOrderAddItemShippingAddressAction extends IStagedOrderUpd
  *	If the Cart contains a [LineItem](ctp:api:type:LineItem) for a Product Variant with the same [LineItemMode](ctp:api:type:LineItemMode), [Custom Fields](ctp:api:type:CustomFields), supply and distribution channel, then only the quantity of the existing Line Item is increased.
  *	If [LineItem](ctp:api:type:LineItem) `shippingDetails` is set, it is merged. All addresses will be present afterwards and, for address keys present in both shipping details, the quantity will be summed up.
  *	A new Line Item is added when the `externalPrice` or `externalTotalPrice` is set in this update action.
- *	The [LineItem](ctp:api:type:LineItem) price is set as described in [Line Item price selection](/api/pricing-and-discounts-overview#line-item-price-selection).
+ *	The [LineItem](ctp:api:type:LineItem) price is set as described in [Line Item price selection](/api/pricing-and-discounts-apis-overview#line-item-price-selection).
  *
  *	If the Tax Rate is not set, a [MissingTaxRateForCountry](ctp:api:type:MissingTaxRateForCountryError) error is returned.
  *
@@ -686,7 +686,7 @@ export interface StagedOrderAddLineItemAction extends IStagedOrderUpdateAction {
   readonly productId?: string
   /**
    *	`id` of the [ProductVariant](ctp:api:type:ProductVariant) in the Product.
-   *	If not provided, the Master Variant is used.
+   *	If omitted, the Master Variant is used.
    *
    *	Either the `productId` and `variantId`, or `sku` must be provided.
    *
@@ -717,7 +717,7 @@ export interface StagedOrderAddLineItemAction extends IStagedOrderUpdateAction {
    */
   readonly addedAt?: string
   /**
-   *	Used to [select](/api/pricing-and-discounts-overview#line-item-price-selection) a Product Price.
+   *	Used to [select](/api/pricing-and-discounts-apis-overview#line-item-price-selection) a Product Price.
    *	The Channel must have the `ProductDistribution` [ChannelRoleEnum](ctp:api:type:ChannelRoleEnum).
    *	If the Cart is bound to a [Store](ctp:api:type:Store) with `distributionChannels` set, the Channel must match one of the Store's distribution channels.
    *
@@ -958,7 +958,7 @@ export interface StagedOrderChangeCustomLineItemQuantityAction extends IStagedOr
  *
  *	To change the Line Item quantity and shipping details together, use this update action in combination with the [Set LineItem ShippingDetails](ctp:api:type:StagedOrderSetLineItemShippingDetailsAction) update action in a single Order update command.
  *
- *	The [LineItem](ctp:api:type:LineItem) price is updated as described in [Line Item price selection](/api/pricing-and-discounts-overview#line-item-price-selection).
+ *	The [LineItem](ctp:api:type:LineItem) price is updated as described in [Line Item price selection](/api/pricing-and-discounts-apis-overview#line-item-price-selection).
  *
  */
 export interface StagedOrderChangeLineItemQuantityAction extends IStagedOrderUpdateAction {
@@ -986,7 +986,7 @@ export interface StagedOrderChangeLineItemQuantityAction extends IStagedOrderUpd
    *	Required when the Line Item uses `ExternalPrice` [LineItemPriceMode](ctp:api:type:LineItemPriceMode).
    *	Sets the [LineItem](ctp:api:type:LineItem) `price` to the given value when changing the quantity of a Line Item.
    *
-   *	The [LineItem](ctp:api:type:LineItem) price is updated as described in [Line Item price selection](/api/pricing-and-discounts-overview#line-item-price-selection).
+   *	The [LineItem](ctp:api:type:LineItem) price is updated as described in [Line Item price selection](/api/pricing-and-discounts-apis-overview#line-item-price-selection).
    *
    *	To set the money value in high precision, use [HighPrecisionMoneyDraft](ctp:api:type:HighPrecisionMoneyDraft).
    *
@@ -1028,7 +1028,7 @@ export interface StagedOrderChangePaymentStateAction extends IStagedOrderUpdateA
   readonly paymentState: PaymentState
 }
 /**
- *	Changing the price rounding mode leads to [recalculation of taxes](/api/carts-orders-overview#taxes).
+ *	Changing the price rounding mode leads to [recalculation of taxes](/api/carts-orders-apis-overview#taxes).
  *
  */
 export interface StagedOrderChangePriceRoundingModeAction extends IStagedOrderUpdateAction {
@@ -1054,7 +1054,7 @@ export interface StagedOrderChangeShipmentStateAction extends IStagedOrderUpdate
   readonly shipmentState: ShipmentState
 }
 /**
- *	Changing the tax calculation mode leads to [recalculation of taxes](/api/carts-orders-overview#taxes).
+ *	Changing the tax calculation mode leads to [recalculation of taxes](/api/carts-orders-apis-overview#taxes).
  *
  */
 export interface StagedOrderChangeTaxCalculationModeAction extends IStagedOrderUpdateAction {
@@ -1081,7 +1081,7 @@ export interface StagedOrderChangeTaxModeAction extends IStagedOrderUpdateAction
   readonly taxMode: TaxMode
 }
 /**
- *	Changing the tax rounding mode leads to [recalculation of taxes](/api/carts-orders-overview#taxes).
+ *	Changing the tax rounding mode leads to [recalculation of taxes](/api/carts-orders-apis-overview#taxes).
  *
  */
 export interface StagedOrderChangeTaxRoundingModeAction extends IStagedOrderUpdateAction {
@@ -1212,7 +1212,7 @@ export interface StagedOrderRemoveItemShippingAddressAction extends IStagedOrder
   readonly addressKey: string
 }
 /**
- *	The [LineItem](ctp:api:type:LineItem) price is updated as described in [Line Item price selection](/api/pricing-and-discounts-overview#line-item-price-selection).
+ *	The [LineItem](ctp:api:type:LineItem) price is updated as described in [Line Item price selection](/api/pricing-and-discounts-apis-overview#line-item-price-selection).
  *
  */
 export interface StagedOrderRemoveLineItemAction extends IStagedOrderUpdateAction {
@@ -1302,8 +1302,9 @@ export interface StagedOrderRemovePaymentAction extends IStagedOrderUpdateAction
 export interface StagedOrderSetBillingAddressAction extends IStagedOrderUpdateAction {
   readonly action: 'setBillingAddress'
   /**
-   *	Value to set.
-   *	If empty, any existing value is removed.
+   *	Value to set. It replaces the entire address, including [Custom Fields](ctp:api:type:CustomFields) if `custom` is not included. To preserve Custom Fields, include the `custom` object in the request.
+   *
+   *	If omitted, any existing value is removed.
    *
    *
    */
@@ -1353,7 +1354,7 @@ export interface StagedOrderSetBillingAddressCustomTypeAction extends IStagedOrd
 export interface StagedOrderSetBusinessUnitAction extends IStagedOrderUpdateAction {
   readonly action: 'setBusinessUnit'
   /**
-   *	New Business Unit to assign to the Order. If empty, any existing value is removed.
+   *	New Business Unit to assign to the Order. If omitted, any existing value is removed.
    *
    *	If the referenced Business Unit does not exist, a [ReferencedResourceNotFound](ctp:api:type:ReferencedResourceNotFoundError) error is returned.
    *
@@ -1369,7 +1370,7 @@ export interface StagedOrderSetCountryAction extends IStagedOrderUpdateAction {
   readonly action: 'setCountry'
   /**
    *	Value to set.
-   *	If empty, any existing value is removed.
+   *	If omitted, any existing value is removed.
    *
    *	If the Cart is bound to a `store`, the provided value must be included in the [Store](ctp:api:type:Store)'s `countries`.
    *	Otherwise a [CountryNotConfiguredInStore](ctp:api:type:CountryNotConfiguredInStoreError) error is returned.
@@ -1470,7 +1471,7 @@ export interface StagedOrderSetCustomLineItemShippingDetailsAction extends IStag
   readonly customLineItemKey?: string
   /**
    *	Value to set.
-   *	If empty, any existing value is removed.
+   *	If omitted, any existing value is removed.
    *
    *
    */
@@ -1496,7 +1497,7 @@ export interface StagedOrderSetCustomLineItemTaxAmountAction extends IStagedOrde
   readonly customLineItemKey?: string
   /**
    *	Value to set.
-   *	If empty, any existing value is removed.
+   *	If omitted, any existing value is removed.
    *
    *
    */
@@ -1529,7 +1530,7 @@ export interface StagedOrderSetCustomLineItemTaxRateAction extends IStagedOrderU
   readonly customLineItemKey?: string
   /**
    *	Value to set.
-   *	If empty, an existing value is removed.
+   *	If omitted, an existing value is removed.
    *
    *
    */
@@ -1609,7 +1610,7 @@ export interface StagedOrderSetCustomerEmailAction extends IStagedOrderUpdateAct
   readonly action: 'setCustomerEmail'
   /**
    *	Value to set.
-   *	If empty, any existing value will be removed.
+   *	If omitted, any existing value is removed.
    *
    *
    */
@@ -1619,14 +1620,14 @@ export interface StagedOrderSetCustomerEmailAction extends IStagedOrderUpdateAct
  *	This update action can only be used if a Customer is not assigned to a Cart.
  *	If a Customer is already assigned, the Cart uses the Customer Group of the assigned Customer.
  *
- *	To reflect the new Customer Group, this update action can result in [updates to the Cart](/api/carts-orders-overview#update-a-cart). When this occurs, the following errors can be returned: [MatchingPriceNotFound](ctp:api:type:MatchingPriceNotFoundError) and [MissingTaxRateForCountry](ctp:api:type:MissingTaxRateForCountryError).
+ *	To reflect the new Customer Group, this update action can result in [updates to the Cart](/api/carts-orders-apis-overview#update-a-cart). When this occurs, the following errors can be returned: [MatchingPriceNotFound](ctp:api:type:MatchingPriceNotFoundError) and [MissingTaxRateForCountry](ctp:api:type:MissingTaxRateForCountryError).
  *
  */
 export interface StagedOrderSetCustomerGroupAction extends IStagedOrderUpdateAction {
   readonly action: 'setCustomerGroup'
   /**
    *	Value to set.
-   *	If empty, any existing value is removed.
+   *	If omitted, any existing value is removed.
    *
    *
    */
@@ -1643,7 +1644,7 @@ export interface StagedOrderSetCustomerIdAction extends IStagedOrderUpdateAction
   readonly action: 'setCustomerId'
   /**
    *	`id` of an existing [Customer](ctp:api:type:Customer).
-   *	If empty, any existing value is removed.
+   *	If omitted, any existing value is removed.
    *
    *
    */
@@ -1672,8 +1673,9 @@ export interface StagedOrderSetDeliveryAddressAction extends IStagedOrderUpdateA
    */
   readonly deliveryKey?: string
   /**
-   *	Value to set.
-   *	If empty, any existing value will be removed.
+   *	Value to set. It replaces the entire address, including [Custom Fields](ctp:api:type:CustomFields) if `custom` is not included. To preserve Custom Fields, include the `custom` object in the request.
+   *
+   *	If omitted, any existing value is removed.
    *
    *
    */
@@ -1837,15 +1839,16 @@ export interface StagedOrderSetDeliveryItemsAction extends IStagedOrderUpdateAct
   readonly deliveryKey?: string
   /**
    *	Value to set.
-   *	If empty, any existing value is removed.
+   *	Set to an empty array to remove any existing value.
    *
    *
    */
   readonly items: DeliveryItem[]
 }
 /**
- *	Adds a [DirectDiscount](ctp:api:type:DirectDiscount), but only if no [DiscountCode](ctp:api:type:DiscountCode) has been added to the Order.
- *	Either a Discount Code or a Direct Discount can exist on a Order at the same time.
+ *	Adds a [DirectDiscount](ctp:api:type:DirectDiscount) to the Order.
+ *
+ *	If [Order](ctp:api:type:Order) `directDiscountsIgnoreCartDiscounts` is `true`, Direct Discounts can only be added when no [DiscountCode](ctp:api:type:DiscountCode) has been added to the Order.
  *
  */
 export interface StagedOrderSetDirectDiscountsAction extends IStagedOrderUpdateAction {
@@ -1853,11 +1856,27 @@ export interface StagedOrderSetDirectDiscountsAction extends IStagedOrderUpdateA
   /**
    *	- If set, all existing Direct Discounts are replaced.
    *	  The discounts apply in the order they are added to the list.
-   *	- If empty, all existing Direct Discounts are removed and all affected prices on the Order are recalculated.
+   *	- If set to an empty array, all existing Direct Discounts are removed and all affected prices on the Order are recalculated.
    *
    *
    */
   readonly discounts: DirectDiscountDraft[]
+}
+/**
+ *	Determines whether the [Direct Discounts](ctp:api:type:DirectDiscount) on the Order replace the [Cart Discounts](ctp:api:type:CartDiscount) of the [Project](ctp:api:type:Project), or apply alongside them.
+ *
+ */
+export interface StagedOrderSetDirectDiscountsIgnoreCartDiscountsAction extends IStagedOrderUpdateAction {
+  readonly action: 'setDirectDiscountsIgnoreCartDiscounts'
+  /**
+   *	- If `true`, only [Direct Discounts](ctp:api:type:DirectDiscount) apply to the Order. Matching [Cart Discounts](ctp:api:type:CartDiscount) are ignored, and Discount Codes cannot be added.
+   *
+   *	The value can be set to `true` only if the Order does not have both `discountCodes` and `directDiscounts`.
+   *	- If `false`, Cart Discounts, Discount Codes, and Direct Discounts apply to the Order.
+   *
+   *
+   */
+  readonly directDiscountsIgnoreCartDiscounts?: boolean
 }
 export interface StagedOrderSetItemShippingAddressCustomFieldAction extends IStagedOrderUpdateAction {
   readonly action: 'setItemShippingAddressCustomField'
@@ -1966,7 +1985,7 @@ export interface StagedOrderSetLineItemCustomTypeAction extends IStagedOrderUpda
   readonly fields?: FieldContainer
 }
 /**
- *	Setting a distribution channel for a [LineItem](ctp:api:type:LineItem) can lead to an updated `price` as described in [Line Item price selection](/api/pricing-and-discounts-overview#line-item-price-selection).
+ *	Setting a distribution channel for a [LineItem](ctp:api:type:LineItem) can lead to an updated `price` as described in [Line Item price selection](/api/pricing-and-discounts-apis-overview#line-item-price-selection).
  *
  *	Produces the [OrderLineItemDistributionChannelSet](ctp:api:type:OrderLineItemDistributionChannelSetMessage) Message.
  *
@@ -2038,7 +2057,7 @@ export interface StagedOrderSetLineItemShippingDetailsAction extends IStagedOrde
   readonly lineItemKey?: string
   /**
    *	Value to set.
-   *	If empty, the existing value is removed.
+   *	If omitted, the existing value is removed.
    *
    *
    */
@@ -2064,7 +2083,7 @@ export interface StagedOrderSetLineItemTaxAmountAction extends IStagedOrderUpdat
   readonly lineItemKey?: string
   /**
    *	Value to set.
-   *	If empty, any existing value will be removed.
+   *	If omitted, any existing value is removed.
    *
    *
    */
@@ -2097,7 +2116,7 @@ export interface StagedOrderSetLineItemTaxRateAction extends IStagedOrderUpdateA
   readonly lineItemKey?: string
   /**
    *	Value to set.
-   *	If empty, any existing value will be removed.
+   *	If omitted, any existing value is removed.
    *
    *
    */
@@ -2141,7 +2160,7 @@ export interface StagedOrderSetLocaleAction extends IStagedOrderUpdateAction {
   /**
    *	Value to set.
    *	Must be one of the [Project](ctp:api:type:Project)'s languages.
-   *	If empty, any existing value is removed.
+   *	If omitted, any existing value is removed.
    *
    *
    */
@@ -2267,7 +2286,7 @@ export interface StagedOrderSetParcelItemsAction extends IStagedOrderUpdateActio
   readonly parcelKey?: string
   /**
    *	Value to set.
-   *	If empty, any existing value will be removed.
+   *	Set to an empty array to remove any existing value.
    *
    *
    */
@@ -2297,7 +2316,7 @@ export interface StagedOrderSetParcelMeasurementsAction extends IStagedOrderUpda
   readonly parcelKey?: string
   /**
    *	Value to set.
-   *	If empty, any existing value will be removed.
+   *	If omitted, any existing value is removed.
    *
    *
    */
@@ -2327,7 +2346,7 @@ export interface StagedOrderSetParcelTrackingDataAction extends IStagedOrderUpda
   readonly parcelKey?: string
   /**
    *	Value to set.
-   *	If empty, any existing value will be removed.
+   *	If omitted, any existing value is removed.
    *
    *
    */
@@ -2354,7 +2373,7 @@ export interface StagedOrderSetReturnInfoAction extends IStagedOrderUpdateAction
   readonly action: 'setReturnInfo'
   /**
    *	Value to set.
-   *	If empty, any existing value will be removed.
+   *	If omitted, any existing value is removed.
    *
    *
    */
@@ -2483,8 +2502,9 @@ export interface StagedOrderSetReturnShipmentStateAction extends IStagedOrderUpd
 export interface StagedOrderSetShippingAddressAction extends IStagedOrderUpdateAction {
   readonly action: 'setShippingAddress'
   /**
-   *	Value to set.
-   *	If empty, any existing value is removed.
+   *	Value to set. It replaces the entire address, including [Custom Fields](ctp:api:type:CustomFields) if `custom` is not included. To preserve Custom Fields, include the `custom` object in the request.
+   *
+   *	If omitted, any existing value is removed.
    *
    *
    */
@@ -2655,7 +2675,7 @@ export interface StagedOrderSetShippingCustomTypeAction extends IStagedOrderUpda
 export interface StagedOrderSetShippingMethodAction extends IStagedOrderUpdateAction {
   readonly action: 'setShippingMethod'
   /**
-   *	Value to set. If empty, any existing value will be removed.
+   *	Value to set. If omitted, any existing value is removed.
    *	If the referenced Shipping Method has a predicate that does not match the Cart, an [InvalidOperation](ctp:api:type:InvalidOperationError) error is returned.
    *
    *
@@ -2683,7 +2703,7 @@ export interface StagedOrderSetShippingMethodTaxAmountAction extends IStagedOrde
    */
   readonly shippingKey?: string
   /**
-   *	Value to set. If empty, any existing value will be removed.
+   *	Value to set. If omitted, any existing value is removed.
    *
    *
    */
@@ -2705,7 +2725,7 @@ export interface StagedOrderSetShippingMethodTaxRateAction extends IStagedOrderU
   readonly shippingKey?: string
   /**
    *	Value to set.
-   *	If empty, any existing value is removed.
+   *	If omitted, any existing value is removed.
    *
    *
    */
@@ -2740,7 +2760,7 @@ export interface StagedOrderSetShippingRateInputAction extends IStagedOrderUpdat
 export interface StagedOrderSetStoreAction extends IStagedOrderUpdateAction {
   readonly action: 'setStore'
   /**
-   *	Value to set. If empty, any existing value will be removed.
+   *	Value to set. If omitted, any existing value is removed.
    *
    *	If `store` references the same Store the Order is currently assigned to or if you try to remove the value when no Store is currently assigned, a `400` error is returned.
    *

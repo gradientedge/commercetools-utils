@@ -4,6 +4,51 @@
  * For more information about the commercetools platform APIs, visit https://docs.commercetools.com/.
  */
 
+import {
+  AgentBusinessUnitAmbiguousError,
+  AgentBusinessUnitLimitExceededError,
+  AgentBusinessUnitUnresolvedError,
+  AgentExtractionFailedError,
+  AgentFeatureDisabledError,
+  AgentMissingCountryError,
+  AgentMissingCurrencyError,
+  AgentMissingCustomerEmailError,
+  AgentMissingEntityTypeError,
+  AgentMissingShoppingListNameError,
+  AgentNoLineItemsExtractedError,
+  AgentOutOfScopeError,
+  AgentProductSearchNotEnabledError,
+  AgentProductsNotAvailableError,
+  AgentProductsNotFoundError,
+  AgentQuoteRequestCreationFailedError,
+  AgentResponsesAuthError,
+  AgentResponsesErrorResponse,
+  AgentShoppingListCreationFailedError,
+  AgentShoppingListUnresolvedError,
+  AgentStoreAmbiguousError,
+  AgentStoreDistributionChannelsUnsupportedError,
+  AgentStoreUnresolvedError,
+  GraphQLAgentBusinessUnitAmbiguousError,
+  GraphQLAgentBusinessUnitLimitExceededError,
+  GraphQLAgentBusinessUnitUnresolvedError,
+  GraphQLAgentExtractionFailedError,
+  GraphQLAgentFeatureDisabledError,
+  GraphQLAgentMissingCountryError,
+  GraphQLAgentMissingCurrencyError,
+  GraphQLAgentMissingCustomerEmailError,
+  GraphQLAgentMissingEntityTypeError,
+  GraphQLAgentMissingShoppingListNameError,
+  GraphQLAgentNoLineItemsExtractedError,
+  GraphQLAgentOutOfScopeError,
+  GraphQLAgentProductSearchNotEnabledError,
+  GraphQLAgentProductsNotFoundError,
+  GraphQLAgentQuoteRequestCreationFailedError,
+  GraphQLAgentShoppingListCreationFailedError,
+  GraphQLAgentShoppingListUnresolvedError,
+  GraphQLAgentStoreAmbiguousError,
+  GraphQLAgentStoreDistributionChannelsUnsupportedError,
+  GraphQLAgentStoreUnresolvedError,
+} from './agent.js'
 import { Permission } from './associate-role.js'
 import { BusinessUnitResourceIdentifier } from './business-unit.js'
 import { ChannelReference, ChannelResourceIdentifier, ChannelRoleEnum } from './channel.js'
@@ -34,6 +79,27 @@ export interface ErrorByExtension {
  *	Represents a single error. Multiple errors may be included in an [ErrorResponse](ctp:api:type:ErrorResponse).
  */
 export type ErrorObject =
+  | AgentBusinessUnitAmbiguousError
+  | AgentBusinessUnitLimitExceededError
+  | AgentBusinessUnitUnresolvedError
+  | AgentExtractionFailedError
+  | AgentFeatureDisabledError
+  | AgentMissingCountryError
+  | AgentMissingCurrencyError
+  | AgentMissingCustomerEmailError
+  | AgentMissingEntityTypeError
+  | AgentMissingShoppingListNameError
+  | AgentNoLineItemsExtractedError
+  | AgentOutOfScopeError
+  | AgentProductSearchNotEnabledError
+  | AgentProductsNotAvailableError
+  | AgentProductsNotFoundError
+  | AgentQuoteRequestCreationFailedError
+  | AgentShoppingListCreationFailedError
+  | AgentShoppingListUnresolvedError
+  | AgentStoreAmbiguousError
+  | AgentStoreDistributionChannelsUnsupportedError
+  | AgentStoreUnresolvedError
   | AnonymousIdAlreadyInUseError
   | AssociateMissingPermissionError
   | AttributeDefinitionAlreadyExistsError
@@ -41,7 +107,6 @@ export type ErrorObject =
   | AttributeNameDoesNotExistError
   | BadGatewayError
   | BulkOperationMaxItemsExceededError
-  | CircularDependencyError
   | ConcurrentModificationError
   | ContentTooLargeError
   | CountryNotConfiguredInStoreError
@@ -66,6 +131,7 @@ export type ErrorObject =
   | ExtensionBadResponseError
   | ExtensionChainTooDeepError
   | ExtensionChainTooWideError
+  | ExtensionCircularDependencyError
   | ExtensionDependencyExistsError
   | ExtensionNoResponseError
   | ExtensionPredicateEvaluationFailedError
@@ -84,6 +150,7 @@ export type ErrorObject =
   | InvalidOperationError
   | InvalidSubjectError
   | InvalidTokenError
+  | LanguageNotConfiguredError
   | LanguageUsedInStoresError
   | LineItemQuantityAboveLimitError
   | LineItemQuantityBelowLimitError
@@ -93,7 +160,6 @@ export type ErrorObject =
   | MaxDiscountGroupsReachedError
   | MaxResourceLimitExceededError
   | MaxStoreReferencesReachedError
-  | MissingDependencyError
   | MissingRoleOnChannelError
   | MissingTaxRateForCountryError
   | MoneyOverflowError
@@ -119,12 +185,14 @@ export type ErrorObject =
   | SearchDeactivatedError
   | SearchExecutionFailureError
   | SearchFacetPathNotFoundError
+  | SearchFeatureNotEnabledError
   | SearchIndexingInProgressError
   | SearchNotReadyError
   | SemanticErrorError
   | ShippingMethodDoesNotMatchCartError
   | StoreCartDiscountsLimitReachedError
   | SyntaxErrorError
+  | TooManyRequestsError
   | UnauthorizedError
   | ValidityLockConflictError
 export interface IErrorObject {
@@ -159,7 +227,7 @@ export interface AnonymousIdAlreadyInUseError extends IErrorObject {
   readonly message: string
 }
 /**
- *	Returned when an [Associate](ctp:api:type:Associate) is missing a [Permission](ctp:api:type:Permission) on a [B2B resource](/associates-overview#b2b-resources).
+ *	Returned when an [Associate](ctp:api:type:Associate) is missing a [Permission](ctp:api:type:Permission) on a [B2B resource](/business-units-and-associates-overview#b2b-resources).
  *
  */
 export interface AssociateMissingPermissionError extends IErrorObject {
@@ -330,20 +398,6 @@ export interface BulkOperationMaxItemsExceededError extends IErrorObject {
    *
    */
   readonly provided: number
-}
-/**
- *	Returned when a circular reference is detected among Extension dependencies.
- *
- */
-export interface CircularDependencyError extends IErrorObject {
-  readonly code: 'CircularDependency'
-  [key: string]: any
-  /**
-   *	`"Circular dependency detected: [ext-1, ext-2, ext-1]"`
-   *
-   *
-   */
-  readonly message: string
 }
 /**
  *	Returned when the request conflicts with the current state of the involved resources. Typically, the request attempts to modify a resource that is out of date (that is modified by another client since it was last retrieved).
@@ -858,7 +912,8 @@ export interface ErrorResponse {
    */
   readonly errors?: ErrorObject[]
 }
-export type _ErrorResponse = ErrorResponse | AuthErrorResponse | ProductSearchErrorResponse
+export type _ErrorResponse =
+  ErrorResponse | AgentResponsesErrorResponse | _AuthErrorResponse | ProductSearchErrorResponse
 /**
  *	Represents errors related to authentication and authorization in a format conforming to the [OAuth 2.0 specification](https://datatracker.ietf.org/doc/html/rfc6749#section-5.2).
  *
@@ -882,6 +937,7 @@ export interface AuthErrorResponse extends ErrorResponse {
    */
   readonly errors: ErrorObject[]
 }
+export type _AuthErrorResponse = AuthErrorResponse | AgentResponsesAuthError
 /**
  *	Returned when a modification is already in progress for the exact combination of SKU and price scope fields for a Standalone Price.
  *	Retry the same request after 300 ms.
@@ -1048,7 +1104,7 @@ export interface ExtensionChainTooDeepError extends IErrorObject {
   readonly code: 'ExtensionChainTooDeep'
   [key: string]: any
   /**
-   *	`"The dependency chain depth 4 exceeds the maximum allowed depth of 3"`
+   *	`"The dependency chain depth 4 exceeds the maximum allowed depth of 3."`
    *
    *
    */
@@ -1062,7 +1118,23 @@ export interface ExtensionChainTooWideError extends IErrorObject {
   readonly code: 'ExtensionChainTooWide'
   [key: string]: any
   /**
-   *	`"Extension chain breadth exceeds the maximum allowed breadth of 5"`
+   *	`"Extension chain breadth exceeds the maximum allowed breadth of 5."`
+   *
+   *
+   */
+  readonly message: string
+}
+/**
+ *	Returned when a circular reference is detected among Extension dependencies.
+ *
+ *	The `message` lists the `id` of each Extension in the detected cycle, starting and ending with the same Extension.
+ *
+ */
+export interface ExtensionCircularDependencyError extends IErrorObject {
+  readonly code: 'ExtensionCircularDependency'
+  [key: string]: any
+  /**
+   *	`"Circular dependency detected: [3fa85f64-5717-4562-b3fc-2c963f66afa6, 5e0e1e0b-1f4b-4b8b-9c1a-2d3f4a5b6c7d, 3fa85f64-5717-4562-b3fc-2c963f66afa6]"`
    *
    *
    */
@@ -1076,7 +1148,7 @@ export interface ExtensionDependencyExistsError extends IErrorObject {
   readonly code: 'ExtensionDependencyExists'
   [key: string]: any
   /**
-   *	`"The extension cannot be deleted because it is a prerequisite for: [ext-2, ext-3]."`
+   *	`"The extension cannot be deleted because it is a prerequisite for: [5e0e1e0b-1f4b-4b8b-9c1a-2d3f4a5b6c7d, 7c9e6679-7425-40de-944b-e07fc1f90ae7]."`
    *
    *
    */
@@ -1439,6 +1511,20 @@ export interface InvalidTokenError extends IErrorObject {
   readonly message: string
 }
 /**
+ *	Returned when a Search request uses a language which is not configured for the Project.
+ *
+ */
+export interface LanguageNotConfiguredError extends IErrorObject {
+  readonly code: 'LanguageNotConfigured'
+  [key: string]: any
+  /**
+   *	`"Language '$language' is not configured in the project languages."`
+   *
+   *
+   */
+  readonly message: string
+}
+/**
  *	Returned when a language cannot be removed from a Project as it is being used by a Store.
  *
  *	The error is returned as a failed response to the [Change Languages](ctp:api:type:ProjectChangeLanguagesAction) update action.
@@ -1604,12 +1690,13 @@ export interface MatchingPriceNotFoundError extends IErrorObject {
   readonly channel?: ChannelReference
 }
 /**
- *	Returned when a Cart Discount cannot be created or activated as the [limit](/api/limits#cart-discounts) for active Cart Discounts has been reached.
+ *	Returned when an action fails because the Project has reached its [limit](/api/limits#cart-discounts) for active Cart Discounts.
  *
  *	The error is returned as a failed response to:
  *
  *	- [Create CartDiscount](ctp:api:endpoint:/{projectKey}/cart-discounts:POST) and [Create CartDiscount in Store](ctp:api:endpoint:/{projectKey}/in-store/key={storeKey}/cart-discounts:POST) requests
  *	- [Change IsActive](ctp:api:type:CartDiscountChangeIsActiveAction) update action
+ *	- [Change RequiresDiscountCode](ctp:api:type:CartDiscountChangeRequiresDiscountCodeAction) update action
  *
  */
 export interface MaxCartDiscountsReachedError extends IErrorObject {
@@ -1677,20 +1764,6 @@ export interface MaxStoreReferencesReachedError extends IErrorObject {
   [key: string]: any
   /**
    *	`"Maximum number of store discounts on a single cart discount reached $max".`
-   *
-   *
-   */
-  readonly message: string
-}
-/**
- *	Returned when a referenced Extension does not exist or is not applicable to the same trigger.
- *
- */
-export interface MissingDependencyError extends IErrorObject {
-  readonly code: 'MissingDependency'
-  [key: string]: any
-  /**
-   *	`"The extensions '[ext-1, ext-2]' referenced in 'dependencies' do not exist."`
    *
    *
    */
@@ -1807,7 +1880,7 @@ export interface NoMatchingProductDiscountFoundError extends IErrorObject {
   readonly message: string
 }
 /**
- *	Returned if the requested resource was not found or the Product Search index is [inactive](/api/projects/product-search#activate-the-product-search-api).
+ *	Returned if the requested resource was not found or the Product Search index is [inactive](/api/storefront-search-apis-overview#activate-the-product-search-api).
  *
  */
 export interface ObjectNotFoundError extends IErrorObject {
@@ -2330,6 +2403,20 @@ export interface SearchFacetPathNotFoundError extends IErrorObject {
   readonly message: string
 }
 /**
+ *	Returned when a Search request uses a feature that is not enabled for the Project.
+ *
+ */
+export interface SearchFeatureNotEnabledError extends IErrorObject {
+  readonly code: 'SearchFeatureNotEnabled'
+  [key: string]: any
+  /**
+   *	Details on which search feature is required.
+   *
+   *
+   */
+  readonly message: string
+}
+/**
  *	Returned when the indexing of Product information is still in progress for Projects that have indexing activated.
  *
  */
@@ -2427,6 +2514,28 @@ export interface SyntaxErrorError extends IErrorObject {
   [key: string]: any
   /**
    *	`"Syntax error while parsing $fieldDefinition."`
+   *
+   *
+   */
+  readonly message: string
+}
+/**
+ *	Returned when a request to a non-production Project exceeds a rate limit.
+ *
+ *	The response includes the following headers:
+ *
+ *	- `RateLimit-Limit` is the number of requests allowed in the current window.
+ *	- `RateLimit-Remaining` is the number of requests left in the current window.
+ *	- `RateLimit-Reset` is the number of seconds until the window resets.
+ *
+ *	The rate limit can vary by service and change over time, so don't rely on a fixed number. Since the response has no `Retry-After` header, wait for the number of seconds in `RateLimit-Reset` before you retry the request.
+ *
+ */
+export interface TooManyRequestsError extends IErrorObject {
+  readonly code: 'TooManyRequests'
+  [key: string]: any
+  /**
+   *	`"Too many requests. Please try again later."`
    *
    *
    */
@@ -2537,6 +2646,26 @@ export interface VariantValues {
  *	Represents a single error.
  */
 export type GraphQLErrorObject =
+  | GraphQLAgentBusinessUnitAmbiguousError
+  | GraphQLAgentBusinessUnitLimitExceededError
+  | GraphQLAgentBusinessUnitUnresolvedError
+  | GraphQLAgentExtractionFailedError
+  | GraphQLAgentFeatureDisabledError
+  | GraphQLAgentMissingCountryError
+  | GraphQLAgentMissingCurrencyError
+  | GraphQLAgentMissingCustomerEmailError
+  | GraphQLAgentMissingEntityTypeError
+  | GraphQLAgentMissingShoppingListNameError
+  | GraphQLAgentNoLineItemsExtractedError
+  | GraphQLAgentOutOfScopeError
+  | GraphQLAgentProductSearchNotEnabledError
+  | GraphQLAgentProductsNotFoundError
+  | GraphQLAgentQuoteRequestCreationFailedError
+  | GraphQLAgentShoppingListCreationFailedError
+  | GraphQLAgentShoppingListUnresolvedError
+  | GraphQLAgentStoreAmbiguousError
+  | GraphQLAgentStoreDistributionChannelsUnsupportedError
+  | GraphQLAgentStoreUnresolvedError
   | GraphQLAnonymousIdAlreadyInUseError
   | GraphQLAssociateMissingPermissionError
   | GraphQLAttributeDefinitionAlreadyExistsError
@@ -2544,7 +2673,6 @@ export type GraphQLErrorObject =
   | GraphQLAttributeNameDoesNotExistError
   | GraphQLBadGatewayError
   | GraphQLBulkOperationMaxItemsExceededError
-  | GraphQLCircularDependencyError
   | GraphQLConcurrentModificationError
   | GraphQLContentTooLargeError
   | GraphQLCountryNotConfiguredInStoreError
@@ -2569,6 +2697,7 @@ export type GraphQLErrorObject =
   | GraphQLExtensionBadResponseError
   | GraphQLExtensionChainTooDeepError
   | GraphQLExtensionChainTooWideError
+  | GraphQLExtensionCircularDependencyError
   | GraphQLExtensionDependencyExistsError
   | GraphQLExtensionNoResponseError
   | GraphQLExtensionPredicateEvaluationFailedError
@@ -2587,6 +2716,7 @@ export type GraphQLErrorObject =
   | GraphQLInvalidOperationError
   | GraphQLInvalidSubjectError
   | GraphQLInvalidTokenError
+  | GraphQLLanguageNotConfiguredError
   | GraphQLLanguageUsedInStoresError
   | GraphQLLineItemQuantityAboveLimitError
   | GraphQLLineItemQuantityBelowLimitError
@@ -2596,7 +2726,6 @@ export type GraphQLErrorObject =
   | GraphQLMaxDiscountGroupsReachedError
   | GraphQLMaxResourceLimitExceededError
   | GraphQLMaxStoreReferencesReachedError
-  | GraphQLMissingDependencyError
   | GraphQLMissingRoleOnChannelError
   | GraphQLMissingTaxRateForCountryError
   | GraphQLMoneyOverflowError
@@ -2622,12 +2751,14 @@ export type GraphQLErrorObject =
   | GraphQLSearchDeactivatedError
   | GraphQLSearchExecutionFailureError
   | GraphQLSearchFacetPathNotFoundError
+  | GraphQLSearchFeatureNotEnabledError
   | GraphQLSearchIndexingInProgressError
   | GraphQLSearchNotReadyError
   | GraphQLSemanticErrorError
   | GraphQLShippingMethodDoesNotMatchCartError
   | GraphQLStoreCartDiscountsLimitReachedError
   | GraphQLSyntaxErrorError
+  | GraphQLTooManyRequestsError
   | GraphQLUnauthorizedError
   | GraphQLValidityLockConflictError
 export interface IGraphQLErrorObject {
@@ -2650,7 +2781,7 @@ export interface GraphQLAnonymousIdAlreadyInUseError extends IGraphQLErrorObject
   [key: string]: any
 }
 /**
- *	Returned when an [Associate](ctp:api:type:Associate) is missing a [Permission](ctp:api:type:Permission) on a [B2B resource](/associates-overview#b2b-resources).
+ *	Returned when an [Associate](ctp:api:type:Associate) is missing a [Permission](ctp:api:type:Permission) on a [B2B resource](/business-units-and-associates-overview#b2b-resources).
  *
  */
 export interface GraphQLAssociateMissingPermissionError extends IGraphQLErrorObject {
@@ -2784,14 +2915,6 @@ export interface GraphQLBulkOperationMaxItemsExceededError extends IGraphQLError
    *
    */
   readonly provided: number
-}
-/**
- *	Returned when a circular reference is detected among Extension dependencies.
- *
- */
-export interface GraphQLCircularDependencyError extends IGraphQLErrorObject {
-  readonly code: 'CircularDependency'
-  [key: string]: any
 }
 /**
  *	Returned when the request conflicts with the current state of the involved resources. Typically, the request attempts to modify a resource that is out of date (that is modified by another client since it was last retrieved).
@@ -3323,6 +3446,16 @@ export interface GraphQLExtensionChainTooWideError extends IGraphQLErrorObject {
   [key: string]: any
 }
 /**
+ *	Returned when a circular reference is detected among Extension dependencies.
+ *
+ *	The `message` lists the `id` of each Extension in the detected cycle, starting and ending with the same Extension.
+ *
+ */
+export interface GraphQLExtensionCircularDependencyError extends IGraphQLErrorObject {
+  readonly code: 'ExtensionCircularDependency'
+  [key: string]: any
+}
+/**
  *	Returned when attempting to delete an Extension that is a prerequisite for other Extensions.
  *
  */
@@ -3561,6 +3694,14 @@ export interface GraphQLInvalidTokenError extends IGraphQLErrorObject {
   [key: string]: any
 }
 /**
+ *	Returned when a Search request uses a language which is not configured for the Project.
+ *
+ */
+export interface GraphQLLanguageNotConfiguredError extends IGraphQLErrorObject {
+  readonly code: 'LanguageNotConfigured'
+  [key: string]: any
+}
+/**
  *	Returned when a language cannot be removed from a Project as it is being used by a Store.
  *
  *	The error is returned as a failed response to the [Change Languages](ctp:api:type:ProjectChangeLanguagesAction) update action.
@@ -3696,12 +3837,13 @@ export interface GraphQLMatchingPriceNotFoundError extends IGraphQLErrorObject {
   readonly channel?: ChannelReference
 }
 /**
- *	Returned when a Cart Discount cannot be created or activated as the [limit](/api/limits#cart-discounts) for active Cart Discounts has been reached.
+ *	Returned when an action fails because the Project has reached its [limit](/api/limits#cart-discounts) for active Cart Discounts.
  *
  *	The error is returned as a failed response to:
  *
  *	- [Create CartDiscount](ctp:api:endpoint:/{projectKey}/cart-discounts:POST) and [Create CartDiscount in Store](ctp:api:endpoint:/{projectKey}/in-store/key={storeKey}/cart-discounts:POST) requests
  *	- [Change IsActive](ctp:api:type:CartDiscountChangeIsActiveAction) update action
+ *	- [Change RequiresDiscountCode](ctp:api:type:CartDiscountChangeRequiresDiscountCodeAction) update action
  *
  */
 export interface GraphQLMaxCartDiscountsReachedError extends IGraphQLErrorObject {
@@ -3748,14 +3890,6 @@ export interface GraphQLMaxResourceLimitExceededError extends IGraphQLErrorObjec
  */
 export interface GraphQLMaxStoreReferencesReachedError extends IGraphQLErrorObject {
   readonly code: 'MaxStoreReferencesReached'
-  [key: string]: any
-}
-/**
- *	Returned when a referenced Extension does not exist or is not applicable to the same trigger.
- *
- */
-export interface GraphQLMissingDependencyError extends IGraphQLErrorObject {
-  readonly code: 'MissingDependency'
   [key: string]: any
 }
 /**
@@ -3845,7 +3979,7 @@ export interface GraphQLNoMatchingProductDiscountFoundError extends IGraphQLErro
   [key: string]: any
 }
 /**
- *	Returned if the requested resource was not found or the Product Search index is [inactive](/api/projects/product-search#activate-the-product-search-api).
+ *	Returned if the requested resource was not found or the Product Search index is [inactive](/api/storefront-search-apis-overview#activate-the-product-search-api).
  *
  */
 export interface GraphQLObjectNotFoundError extends IGraphQLErrorObject {
@@ -4241,6 +4375,14 @@ export interface GraphQLSearchFacetPathNotFoundError extends IGraphQLErrorObject
   [key: string]: any
 }
 /**
+ *	Returned when a Search request uses a feature that is not enabled for the Project.
+ *
+ */
+export interface GraphQLSearchFeatureNotEnabledError extends IGraphQLErrorObject {
+  readonly code: 'SearchFeatureNotEnabled'
+  [key: string]: any
+}
+/**
  *	Returned when the indexing of Product information is still in progress for Projects that have indexing activated.
  *
  */
@@ -4305,6 +4447,22 @@ export interface GraphQLStoreCartDiscountsLimitReachedError extends IGraphQLErro
  */
 export interface GraphQLSyntaxErrorError extends IGraphQLErrorObject {
   readonly code: 'SyntaxError'
+  [key: string]: any
+}
+/**
+ *	Returned when a request to a non-production Project exceeds a rate limit.
+ *
+ *	The response includes the following headers:
+ *
+ *	- `RateLimit-Limit` is the number of requests allowed in the current window.
+ *	- `RateLimit-Remaining` is the number of requests left in the current window.
+ *	- `RateLimit-Reset` is the number of seconds until the window resets.
+ *
+ *	The rate limit can vary by service and change over time, so don't rely on a fixed number. Since the response has no `Retry-After` header, wait for the number of seconds in `RateLimit-Reset` before you retry the request.
+ *
+ */
+export interface GraphQLTooManyRequestsError extends IGraphQLErrorObject {
+  readonly code: 'TooManyRequests'
   [key: string]: any
 }
 /**

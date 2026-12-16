@@ -36,6 +36,7 @@ import { DiscountCode, DiscountCodeReference, DiscountCodeResourceIdentifier } f
 import { DiscountGroup, DiscountGroupReference, DiscountGroupResourceIdentifier } from './discount-group.js'
 import { Extension, ExtensionReference, ExtensionResourceIdentifier } from './extension.js'
 import { InventoryEntry, InventoryEntryReference, InventoryEntryResourceIdentifier } from './inventory.js'
+import { McpServer } from './mcp-server.js'
 import { Message } from './message.js'
 import { OrderReference, _Order } from './order.js'
 import { OrderEdit, OrderEditReference, OrderEditResourceIdentifier } from './order-edit.js'
@@ -283,9 +284,20 @@ export interface Attribution {
 export enum AttributionSourceValues {
   Export = 'Export',
   Import = 'Import',
+  IntakeAgent = 'IntakeAgent',
+  ManagedCommerceMcp = 'ManagedCommerceMCP',
+  ProductEnrichmentAgent = 'ProductEnrichmentAgent',
+  PromotionsAgent = 'PromotionsAgent',
 }
 
-export type AttributionSource = 'Export' | 'Import' | (string & {})
+export type AttributionSource =
+  | 'Export'
+  | 'Import'
+  | 'IntakeAgent'
+  | 'ManagedCommerceMCP'
+  | 'ProductEnrichmentAgent'
+  | 'PromotionsAgent'
+  | (string & {})
 /**
  *	Polymorphic base type that represents a postal address and contact details.
  *	Depending on the read or write action, it can be either [Address](ctp:api:type:Address) or [AddressDraft](ctp:api:type:AddressDraft) that
@@ -508,6 +520,7 @@ export type _BaseResource =
   | DiscountGroup
   | Extension
   | InventoryEntry
+  | McpServer
   | Message
   | _Order
   | OrderEdit
@@ -542,6 +555,11 @@ export type _BaseResource =
  */
 export interface ClientLogging {
   /**
+   *	If `true`, the resource was created or modified by an internal process or the [Merchant Center](/merchant-center). Otherwise, it was created or modified by an [API Client](ctp:api:type:ApiClient) of your Project.
+   *
+   */
+  readonly isPlatformClient?: boolean
+  /**
    *	`id` of the [API Client](ctp:api:type:ApiClient) which created the resource.
    *
    *
@@ -566,7 +584,7 @@ export interface ClientLogging {
    */
   readonly anonymousId?: string
   /**
-   *	Indicates the [Customer](ctp:api:type:Customer) who created or modified the resource in the context of a [Business Unit](ctp:api:type:BusinessUnit). Only available for [B2B](/offering/commerce-b2b)-enabled Projects when an Associate acts on behalf of a company using the [associate endpoints](/associates-overview#on-the-associate-endpoints).
+   *	Indicates the [Customer](ctp:api:type:Customer) who created or modified the resource in the context of a [Business Unit](ctp:api:type:BusinessUnit). Only available for [B2B](/offering/commerce-b2b)-enabled Projects when an Associate acts on behalf of a company using the [associate endpoints](/business-units-and-associates-apis-overview#on-the-associate-endpoints).
    *
    *
    */
@@ -608,7 +626,7 @@ export interface CreatedBy extends ClientLogging {
    */
   readonly attributedTo?: Attribution
   /**
-   *	Indicates the [Customer](ctp:api:type:Customer) who created the resource in the context of a [Business Unit](ctp:api:type:BusinessUnit). Only available for [B2B](/offering/commerce-b2b)-enabled Project when an Associate acts on behalf of a company using the [associate endpoints](/associates-overview#on-the-associate-endpoints).
+   *	Indicates the [Customer](ctp:api:type:Customer) who created the resource in the context of a [Business Unit](ctp:api:type:BusinessUnit). Only available for [B2B](/offering/commerce-b2b)-enabled Project when an Associate acts on behalf of a company using the [associate endpoints](/business-units-and-associates-apis-overview#on-the-associate-endpoints).
    *
    *
    */
@@ -623,6 +641,8 @@ export interface DiscountedPrice {
    *	  For example, a price of €1.01 (`centAmount: 101`) with a 50% discount (`permyriad: 5000`) calculates to €0.505. Since the fractional half-cent is exactly 0.5, it rounds down to €0.50 (`centAmount: 50`).
    *
    *	- When an [absolute Product Discount](ctp:api:type:ProductDiscountValueAbsolute) exceeds the price of the Product Variant, the resulting discounted price is set to `0`.
+   *
+   *	- When a [fixed Product Discount](ctp:api:type:ProductDiscountValueFixed) applies, the discounted price is set to the fixed value of the matching currency.
    *
    *
    */
@@ -755,7 +775,7 @@ export interface LastModifiedBy extends ClientLogging {
    */
   readonly attributedTo?: Attribution
   /**
-   *	Indicates the [Customer](ctp:api:type:Customer) who modified the resource in the context of a [Business Unit](ctp:api:type:BusinessUnit). Only available for [B2B](/offering/commerce-b2b)-enabled Projects when an Associate acts on behalf of a company using the [associate endpoints](/associates-overview#on-the-associate-endpoints).
+   *	Indicates the [Customer](ctp:api:type:Customer) who modified the resource in the context of a [Business Unit](ctp:api:type:BusinessUnit). Only available for [B2B](/offering/commerce-b2b)-enabled Projects when an Associate acts on behalf of a company using the [associate endpoints](/business-units-and-associates-apis-overview#on-the-associate-endpoints).
    *
    *
    */
@@ -870,7 +890,7 @@ export interface Price {
    */
   readonly validUntil?: string
   /**
-   *	Set if a [ProductDiscount](ctp:api:type:ProductDiscount) applies. When present, the API uses the DiscountedPrice value for [Line Item price selection](/api/pricing-and-discounts-overview#line-item-price-selection).
+   *	Set if a [ProductDiscount](ctp:api:type:ProductDiscount) applies. When present, the API uses the DiscountedPrice value for [Line Item price selection](/api/pricing-and-discounts-apis-overview#line-item-price-selection).
    *
    *
    */
@@ -902,6 +922,8 @@ export interface Price {
 export interface PriceDraft {
   /**
    *	User-defined identifier for the Price. It must be unique per [ProductVariant](ctp:api:type:ProductVariant).
+   *
+   *	If the value is used by another Embedded Price on the same ProductVariant, a [DuplicatePriceKey](ctp:api:type:DuplicatePriceKeyError) error is returned.
    *
    *
    */
@@ -1180,6 +1202,7 @@ export enum ReferenceTypeIdValues {
   Extension = 'extension',
   InventoryEntry = 'inventory-entry',
   KeyValueDocument = 'key-value-document',
+  McpServer = 'mcp-server',
   Order = 'order',
   OrderEdit = 'order-edit',
   Payment = 'payment',
@@ -1229,6 +1252,7 @@ export type ReferenceTypeId =
   | 'extension'
   | 'inventory-entry'
   | 'key-value-document'
+  | 'mcp-server'
   | 'order'
   | 'order-edit'
   | 'payment'
@@ -1321,7 +1345,7 @@ export interface IResourceIdentifier {
 }
 /**
  *	Scoped Price is contained in a [ProductVariant](ctp:api:type:ProductVariant) which is returned in response to a
- *	[Product Projection Search](ctp:api:type:ProductProjectionSearchFilterScopedPrice) request when [Scoped Price Search](/api/pricing-and-discounts-overview#scoped-price-search) is used.
+ *	[Product Projection Search](ctp:api:type:ProductProjectionSearchFilterScopedPrice) request when [Scoped Price Search](/api/pricing-and-discounts-apis-overview#scoped-price-search) is used.
  *
  */
 export interface ScopedPrice {

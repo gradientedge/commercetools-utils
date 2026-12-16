@@ -151,7 +151,7 @@ export interface AWSLambdaDestination extends IExtensionDestination {
    */
   readonly arn: string
   /**
-   *	Partially hidden on retrieval for security reasons.
+   *	AWS access key ID.
    *
    *
    */
@@ -324,6 +324,7 @@ export enum ExtensionResourceTypeIdValues {
   Order = 'order',
   Payment = 'payment',
   PaymentMethod = 'payment-method',
+  Product = 'product',
   Quote = 'quote',
   QuoteRequest = 'quote-request',
   ShoppingList = 'shopping-list',
@@ -338,6 +339,7 @@ export type ExtensionResourceTypeId =
   | 'order'
   | 'payment'
   | 'payment-method'
+  | 'product'
   | 'quote'
   | 'quote-request'
   | 'shopping-list'
@@ -512,7 +514,7 @@ export interface ExtensionSetExpansionPathsAction extends IExtensionUpdateAction
 export interface ExtensionSetKeyAction extends IExtensionUpdateAction {
   readonly action: 'setKey'
   /**
-   *	Value to set. If empty, any existing value will be removed.
+   *	Value to set. If omitted, any existing value is removed.
    *
    *
    */

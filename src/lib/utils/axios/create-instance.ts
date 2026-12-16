@@ -5,9 +5,15 @@ import https from 'https'
 /**
  * Define the base axios instance that forms the foundation
  * of all axios calls made by the {@see request} method.
+ *
+ * Array params are serialized as repeated keys (`expand=a&expand=b`),
+ * which is the format the commercetools API expects.
  */
 export function createAxiosInstance(options: { httpsAgent?: https.Agent }): AxiosInstance {
   return axios.create({
+    paramsSerializer: {
+      indexes: null,
+    },
     transitional: {
       clarifyTimeoutError: true,
     },

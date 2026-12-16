@@ -172,10 +172,8 @@ export interface FetchOptions<T = any> {
   /**
    * Querystring parameters to send with the request
    *
-   * Key/value pairs that are then converted in to a querystring
-   * using the `qs` npm package. See the `paramSerializer` option
-   * in {@see CommercetoolsApi.createAxiosInstance} for
-   * implementation details.
+   * Key/value pairs that are converted in to a querystring by axios.
+   * Array values are sent as repeated keys, e.g. `expand=a&expand=b`.
    */
   params?: Record<string, any>
 

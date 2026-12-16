@@ -21,6 +21,7 @@ import {
   CustomLineItem,
   DiscountCodeState,
   DiscountedLineItemPriceForQuantity,
+  EstimatedDelivery,
   ItemShippingDetails,
   LineItem,
   MethodTaxedPrice,
@@ -172,6 +173,7 @@ export type Message =
   | CartDiscountStoreAddedMessage
   | CartDiscountStoreRemovedMessage
   | CartDiscountStoresSetMessage
+  | CartEstimatedDeliverySetMessage
   | CartFrozenMessage
   | CartLockedMessage
   | CartPurchaseOrderNumberSetMessage
@@ -268,6 +270,7 @@ export type Message =
   | OrderDiscountCodeRemovedMessage
   | OrderDiscountCodeStateSetMessage
   | OrderEditAppliedMessage
+  | OrderEstimatedDeliverySetMessage
   | OrderImportedMessage
   | OrderLineItemAddedMessage
   | OrderLineItemDiscountSetMessage
@@ -388,6 +391,7 @@ export type Message =
   | RecurringOrderExpiresAtSetMessage
   | RecurringOrderFailedMessage
   | RecurringOrderKeySetMessage
+  | RecurringOrderNowRequestedMessage
   | RecurringOrderScheduleSetMessage
   | RecurringOrderStartsAtSetMessage
   | RecurringOrderStateChangedMessage
@@ -421,14 +425,24 @@ export type Message =
   | StandalonePriceValidFromSetMessage
   | StandalonePriceValidUntilSetMessage
   | StandalonePriceValueChangedMessage
+  | StoreCheckoutUrlTemplateSetMessage
+  | StoreContactUrlSetMessage
+  | StoreCookiePolicyUrlSetMessage
   | StoreCountriesChangedMessage
   | StoreCreatedMessage
   | StoreDeletedMessage
   | StoreDistributionChannelsChangedMessage
+  | StoreFaqUrlSetMessage
+  | StoreImprintUrlSetMessage
   | StoreLanguagesChangedMessage
   | StoreNameSetMessage
+  | StoreOrderUrlTemplateSetMessage
+  | StorePrivacyPolicyUrlSetMessage
   | StoreProductSelectionsChangedMessage
+  | StoreRefundPolicyUrlSetMessage
+  | StoreShippingPolicyUrlSetMessage
   | StoreSupplyChannelsChangedMessage
+  | StoreTermsOfServiceUrlSetMessage
   | VariantCreatedMessage
   | VariantDeletedMessage
   | VariantImageAddedMessage
@@ -5182,6 +5196,82 @@ export interface CartDiscountStoresSetMessage extends IMessage {
    *
    */
   readonly stores: StoreKeyReference[]
+}
+/**
+ *	Generated after a successful [Set Estimated Delivery](ctp:api:type:CartSetEstimatedDeliveryAction) update action.
+ *
+ */
+export interface CartEstimatedDeliverySetMessage extends IMessage {
+  readonly type: 'CartEstimatedDeliverySet'
+  /**
+   *	Unique identifier of the Message. Can be used to track which Messages have been processed.
+   *
+   */
+  readonly id: string
+  /**
+   *	Version of a resource. In case of Messages, this is always `1`.
+   *
+   */
+  readonly version: number
+  /**
+   *	Date and time (UTC) the Message was generated.
+   *
+   */
+  readonly createdAt: string
+  /**
+   *	Value of `createdAt`.
+   *
+   */
+  readonly lastModifiedAt: string
+  /**
+   *	IDs and references that last modified the Message.
+   *
+   *
+   */
+  readonly lastModifiedBy?: LastModifiedBy
+  /**
+   *	IDs and references that created the Message.
+   *
+   *
+   */
+  readonly createdBy?: CreatedBy
+  /**
+   *	Message number in relation to other Messages for a given resource. The `sequenceNumber` of the next Message for the resource is the successor of the `sequenceNumber` of the current Message. Meaning, the `sequenceNumber` of the next Message equals the `sequenceNumber` of the current Message + 1.
+   *	`sequenceNumber` can be used to ensure that Messages are processed in the correct order for a particular resource.
+   *
+   *
+   */
+  readonly sequenceNumber: number
+  /**
+   *	[Reference](ctp:api:type:Reference) to the resource on which the change or action was performed.
+   *
+   *
+   */
+  readonly resource: Reference
+  /**
+   *	Version of the resource on which the change or action was performed.
+   *
+   *
+   */
+  readonly resourceVersion: number
+  /**
+   *	User-provided identifiers of the resource, such as `key` or `externalId`. Only present if the resource has such identifiers.
+   *
+   *
+   */
+  readonly resourceUserProvidedIdentifiers?: UserProvidedIdentifiers
+  /**
+   *	Estimated delivery window on the [Cart](ctp:api:type:Cart) after the [Set Estimated Delivery](ctp:api:type:CartSetEstimatedDeliveryAction) update action.
+   *
+   *
+   */
+  readonly estimatedDelivery?: EstimatedDelivery
+  /**
+   *	`key` of the [Shipping](ctp:api:type:Shipping) that was updated. Only present for Carts with `Multiple` [ShippingMode](ctp:api:type:ShippingMode).
+   *
+   *
+   */
+  readonly shippingKey?: string
 }
 /**
  *	Generated after a successful [Freeze Cart](ctp:api:type:CartFreezeCartAction) update action.
@@ -10006,6 +10096,7 @@ export type OrderMessage =
   | OrderDiscountCodeRemovedMessage
   | OrderDiscountCodeStateSetMessage
   | OrderEditAppliedMessage
+  | OrderEstimatedDeliverySetMessage
   | OrderImportedMessage
   | OrderLineItemAddedMessage
   | OrderLineItemDiscountSetMessage
@@ -11174,7 +11265,7 @@ export interface OrderBusinessUnitSetMessage extends IOrderMessage {
    *
    *
    */
-  readonly oldbusinessUnit?: BusinessUnitKeyReference
+  readonly oldBusinessUnit?: BusinessUnitKeyReference
 }
 /**
  *	Generated after an Order is successfully created according to the defined schedule of a Recurring Order.
@@ -12478,7 +12569,7 @@ export interface OrderDiscountCodeRemovedMessage extends IOrderMessage {
   readonly discountCode: DiscountCodeReference
 }
 /**
- *	Generated after the [DiscountCodeState](ctp:api:type:DiscountCodeState) changes due to a [recalculation](/api/projects/carts#recalculate).
+ *	Generated after the [DiscountCodeState](ctp:api:type:DiscountCodeState) changes due to a [recalculation](ctp:api:type:CartRecalculateAction).
  *
  */
 export interface OrderDiscountCodeStateSetMessage extends IOrderMessage {
@@ -12634,6 +12725,82 @@ export interface OrderEditAppliedMessage extends IOrderMessage {
    *
    */
   readonly result: OrderEditApplied
+}
+/**
+ *	Generated after a successful [Set Estimated Delivery](ctp:api:type:OrderSetEstimatedDeliveryAction) update action.
+ *
+ */
+export interface OrderEstimatedDeliverySetMessage extends IOrderMessage {
+  readonly type: 'OrderEstimatedDeliverySet'
+  /**
+   *	Unique identifier of the Message. Can be used to track which Messages have been processed.
+   *
+   */
+  readonly id: string
+  /**
+   *	Version of a resource. In case of Messages, this is always `1`.
+   *
+   */
+  readonly version: number
+  /**
+   *	Date and time (UTC) the Message was generated.
+   *
+   */
+  readonly createdAt: string
+  /**
+   *	Value of `createdAt`.
+   *
+   */
+  readonly lastModifiedAt: string
+  /**
+   *	IDs and references that last modified the Message.
+   *
+   *
+   */
+  readonly lastModifiedBy?: LastModifiedBy
+  /**
+   *	IDs and references that created the Message.
+   *
+   *
+   */
+  readonly createdBy?: CreatedBy
+  /**
+   *	Message number in relation to other Messages for a given resource. The `sequenceNumber` of the next Message for the resource is the successor of the `sequenceNumber` of the current Message. Meaning, the `sequenceNumber` of the next Message equals the `sequenceNumber` of the current Message + 1.
+   *	`sequenceNumber` can be used to ensure that Messages are processed in the correct order for a particular resource.
+   *
+   *
+   */
+  readonly sequenceNumber: number
+  /**
+   *	[Reference](ctp:api:type:Reference) to the resource on which the change or action was performed.
+   *
+   *
+   */
+  readonly resource: Reference
+  /**
+   *	Version of the resource on which the change or action was performed.
+   *
+   *
+   */
+  readonly resourceVersion: number
+  /**
+   *	User-provided identifiers of the resource, such as `key` or `externalId`. Only present if the resource has such identifiers.
+   *
+   *
+   */
+  readonly resourceUserProvidedIdentifiers?: UserProvidedIdentifiers
+  /**
+   *	Estimated delivery window on the [Order](ctp:api:type:Order) after the [Set Estimated Delivery](ctp:api:type:OrderSetEstimatedDeliveryAction) update action.
+   *
+   *
+   */
+  readonly estimatedDelivery?: EstimatedDelivery
+  /**
+   *	`key` of the [Shipping](ctp:api:type:Shipping) that was updated. Only present for Orders with `Multiple` [ShippingMode](ctp:api:type:ShippingMode).
+   *
+   *
+   */
+  readonly shippingKey?: string
 }
 /**
  *	Generated after a successful [Order Import](ctp:api:endpoint:/{projectKey}/orders/import:POST).
@@ -12883,7 +13050,7 @@ export interface OrderLineItemDiscountSetMessage extends IOrderMessage {
   readonly taxedPricePortions: MethodTaxedPrice[]
 }
 /**
- *	Generated after a successful [Set LineItem DistributionChannel](/api/projects/order-edits#set-lineitem-distributionchannel) update action.
+ *	Generated after a successful [Set LineItem DistributionChannel](ctp:api:type:StagedOrderSetLineItemDistributionChannelAction) update action.
  *
  */
 export interface OrderLineItemDistributionChannelSetMessage extends IOrderMessage {
@@ -17029,7 +17196,7 @@ export interface ProductDeletedMessage extends IMessage {
   readonly currentProjection?: ProductProjection
 }
 /**
- *	Generated after a successful [Add External Image](ctp:api:type:ProductAddExternalImageAction) update action or after the successful [upload of an image](/api/projects/products#upload-product-image).
+ *	Generated after a successful [Add External Image](ctp:api:type:ProductAddExternalImageAction) update action or after the successful [upload of an image](ctp:api:endpoint:/{projectKey}/products/{id}/images:POST).
  *
  */
 export interface ProductImageAddedMessage extends IMessage {
@@ -19172,8 +19339,8 @@ export interface ProductStateTransitionMessage extends IMessage {
   readonly force: boolean
 }
 /**
- *	Generated after a successful [Create Product Tailoring](/api/projects/product-tailoring#create-producttailoring) or
- *	[Create Product Tailoring in Store](/api/projects/product-tailoring#create-producttailoring-in-store) request.
+ *	Generated after a successful [Create Product Tailoring](ctp:api:endpoint:/{projectKey}/product-tailoring:POST) or
+ *	[Create Product Tailoring in Store](ctp:api:endpoint:/{projectKey}/in-store/key={storeKey}/product-tailoring:POST) request.
  *
  */
 export interface ProductTailoringCreatedMessage extends IMessage {
@@ -22110,6 +22277,83 @@ export interface RecurringOrderKeySetMessage extends IMessage {
   readonly oldKey?: string
 }
 /**
+ *	Generated after a successful [Request Order Now](ctp:api:type:RecurringOrderRequestOrderNowAction) update action.
+ *	This Message is generated when the request is accepted, not when the Order is created. The resulting Order generates the [OrderCreatedFromRecurringOrder](ctp:api:type:OrderCreatedFromRecurringOrderMessage) Message.
+ *
+ */
+export interface RecurringOrderNowRequestedMessage extends IMessage {
+  readonly type: 'RecurringOrderNowRequested'
+  /**
+   *	Unique identifier of the Message. Can be used to track which Messages have been processed.
+   *
+   */
+  readonly id: string
+  /**
+   *	Version of a resource. In case of Messages, this is always `1`.
+   *
+   */
+  readonly version: number
+  /**
+   *	Date and time (UTC) the Message was generated.
+   *
+   */
+  readonly createdAt: string
+  /**
+   *	Value of `createdAt`.
+   *
+   */
+  readonly lastModifiedAt: string
+  /**
+   *	IDs and references that last modified the Message.
+   *
+   *
+   */
+  readonly lastModifiedBy?: LastModifiedBy
+  /**
+   *	IDs and references that created the Message.
+   *
+   *
+   */
+  readonly createdBy?: CreatedBy
+  /**
+   *	Message number in relation to other Messages for a given resource. The `sequenceNumber` of the next Message for the resource is the successor of the `sequenceNumber` of the current Message. Meaning, the `sequenceNumber` of the next Message equals the `sequenceNumber` of the current Message + 1.
+   *	`sequenceNumber` can be used to ensure that Messages are processed in the correct order for a particular resource.
+   *
+   *
+   */
+  readonly sequenceNumber: number
+  /**
+   *	[Reference](ctp:api:type:Reference) to the resource on which the change or action was performed.
+   *
+   *
+   */
+  readonly resource: Reference
+  /**
+   *	Version of the resource on which the change or action was performed.
+   *
+   *
+   */
+  readonly resourceVersion: number
+  /**
+   *	User-provided identifiers of the resource, such as `key` or `externalId`. Only present if the resource has such identifiers.
+   *
+   *
+   */
+  readonly resourceUserProvidedIdentifiers?: UserProvidedIdentifiers
+  /**
+   *	Date and time (UTC) the early Order was requested.
+   *
+   *
+   */
+  readonly requestedAt: string
+  /**
+   *	Note provided in the [Request Order Now](ctp:api:type:RecurringOrderRequestOrderNowAction) update action.
+   *
+   *
+   */
+  readonly reason?: string
+}
+/**
  *	Generated after a successful [Set Schedule](ctp:api:type:RecurringOrderSetScheduleAction) update action.
  *
  */
@@ -24567,6 +24811,216 @@ export interface StandalonePriceValueChangedMessage extends IMessage {
   readonly oldValue?: TypedMoney
 }
 /**
+ *	Generated after a successful [Set Checkout Url Template](ctp:api:type:StoreSetCheckoutUrlTemplateAction) update action.
+ *
+ */
+export interface StoreCheckoutUrlTemplateSetMessage extends IMessage {
+  readonly type: 'StoreCheckoutUrlTemplateSet'
+  /**
+   *	Unique identifier of the Message. Can be used to track which Messages have been processed.
+   *
+   */
+  readonly id: string
+  /**
+   *	Version of a resource. In case of Messages, this is always `1`.
+   *
+   */
+  readonly version: number
+  /**
+   *	Date and time (UTC) the Message was generated.
+   *
+   */
+  readonly createdAt: string
+  /**
+   *	Value of `createdAt`.
+   *
+   */
+  readonly lastModifiedAt: string
+  /**
+   *	IDs and references that last modified the Message.
+   *
+   *
+   */
+  readonly lastModifiedBy?: LastModifiedBy
+  /**
+   *	IDs and references that created the Message.
+   *
+   *
+   */
+  readonly createdBy?: CreatedBy
+  /**
+   *	Message number in relation to other Messages for a given resource. The `sequenceNumber` of the next Message for the resource is the successor of the `sequenceNumber` of the current Message. Meaning, the `sequenceNumber` of the next Message equals the `sequenceNumber` of the current Message + 1.
+   *	`sequenceNumber` can be used to ensure that Messages are processed in the correct order for a particular resource.
+   *
+   *
+   */
+  readonly sequenceNumber: number
+  /**
+   *	[Reference](ctp:api:type:Reference) to the resource on which the change or action was performed.
+   *
+   *
+   */
+  readonly resource: Reference
+  /**
+   *	Version of the resource on which the change or action was performed.
+   *
+   *
+   */
+  readonly resourceVersion: number
+  /**
+   *	User-provided identifiers of the resource, such as `key` or `externalId`. Only present if the resource has such identifiers.
+   *
+   *
+   */
+  readonly resourceUserProvidedIdentifiers?: UserProvidedIdentifiers
+  /**
+   *	The `checkoutUrlTemplate` of the [Store](ctp:api:type:Store) after the [Set Checkout Url Template](ctp:api:type:StoreSetCheckoutUrlTemplateAction) update action.
+   *
+   *
+   */
+  readonly checkoutUrlTemplate?: string
+}
+/**
+ *	Generated after a successful [Set Contact Url](ctp:api:type:StoreSetContactUrlAction) update action.
+ *
+ */
+export interface StoreContactUrlSetMessage extends IMessage {
+  readonly type: 'StoreContactUrlSet'
+  /**
+   *	Unique identifier of the Message. Can be used to track which Messages have been processed.
+   *
+   */
+  readonly id: string
+  /**
+   *	Version of a resource. In case of Messages, this is always `1`.
+   *
+   */
+  readonly version: number
+  /**
+   *	Date and time (UTC) the Message was generated.
+   *
+   */
+  readonly createdAt: string
+  /**
+   *	Value of `createdAt`.
+   *
+   */
+  readonly lastModifiedAt: string
+  /**
+   *	IDs and references that last modified the Message.
+   *
+   *
+   */
+  readonly lastModifiedBy?: LastModifiedBy
+  /**
+   *	IDs and references that created the Message.
+   *
+   *
+   */
+  readonly createdBy?: CreatedBy
+  /**
+   *	Message number in relation to other Messages for a given resource. The `sequenceNumber` of the next Message for the resource is the successor of the `sequenceNumber` of the current Message. Meaning, the `sequenceNumber` of the next Message equals the `sequenceNumber` of the current Message + 1.
+   *	`sequenceNumber` can be used to ensure that Messages are processed in the correct order for a particular resource.
+   *
+   *
+   */
+  readonly sequenceNumber: number
+  /**
+   *	[Reference](ctp:api:type:Reference) to the resource on which the change or action was performed.
+   *
+   *
+   */
+  readonly resource: Reference
+  /**
+   *	Version of the resource on which the change or action was performed.
+   *
+   *
+   */
+  readonly resourceVersion: number
+  /**
+   *	User-provided identifiers of the resource, such as `key` or `externalId`. Only present if the resource has such identifiers.
+   *
+   *
+   */
+  readonly resourceUserProvidedIdentifiers?: UserProvidedIdentifiers
+  /**
+   *	The `contactUrl` of the [Store](ctp:api:type:Store) after the [Set Contact Url](ctp:api:type:StoreSetContactUrlAction) update action.
+   *
+   *
+   */
+  readonly contactUrl?: string
+}
+/**
+ *	Generated after a successful [Set Cookie Policy Url](ctp:api:type:StoreSetCookiePolicyUrlAction) update action.
+ *
+ */
+export interface StoreCookiePolicyUrlSetMessage extends IMessage {
+  readonly type: 'StoreCookiePolicyUrlSet'
+  /**
+   *	Unique identifier of the Message. Can be used to track which Messages have been processed.
+   *
+   */
+  readonly id: string
+  /**
+   *	Version of a resource. In case of Messages, this is always `1`.
+   *
+   */
+  readonly version: number
+  /**
+   *	Date and time (UTC) the Message was generated.
+   *
+   */
+  readonly createdAt: string
+  /**
+   *	Value of `createdAt`.
+   *
+   */
+  readonly lastModifiedAt: string
+  /**
+   *	IDs and references that last modified the Message.
+   *
+   *
+   */
+  readonly lastModifiedBy?: LastModifiedBy
+  /**
+   *	IDs and references that created the Message.
+   *
+   *
+   */
+  readonly createdBy?: CreatedBy
+  /**
+   *	Message number in relation to other Messages for a given resource. The `sequenceNumber` of the next Message for the resource is the successor of the `sequenceNumber` of the current Message. Meaning, the `sequenceNumber` of the next Message equals the `sequenceNumber` of the current Message + 1.
+   *	`sequenceNumber` can be used to ensure that Messages are processed in the correct order for a particular resource.
+   *
+   *
+   */
+  readonly sequenceNumber: number
+  /**
+   *	[Reference](ctp:api:type:Reference) to the resource on which the change or action was performed.
+   *
+   *
+   */
+  readonly resource: Reference
+  /**
+   *	Version of the resource on which the change or action was performed.
+   *
+   *
+   */
+  readonly resourceVersion: number
+  /**
+   *	User-provided identifiers of the resource, such as `key` or `externalId`. Only present if the resource has such identifiers.
+   *
+   *
+   */
+  readonly resourceUserProvidedIdentifiers?: UserProvidedIdentifiers
+  /**
+   *	The `cookiePolicyUrl` of the [Store](ctp:api:type:Store) after the [Set Cookie Policy Url](ctp:api:type:StoreSetCookiePolicyUrlAction) update action.
+   *
+   *
+   */
+  readonly cookiePolicyUrl?: string
+}
+/**
  *	Generated after a successful [Add Country](ctp:api:type:StoreAddCountryAction),
  *	[Remove Country](ctp:api:type:StoreRemoveCountryAction), or
  *	[Set Countries](ctp:api:type:StoreSetCountriesAction) update action.
@@ -24892,6 +25346,146 @@ export interface StoreDistributionChannelsChangedMessage extends IMessage {
   readonly removedDistributionChannels?: ChannelReference[]
 }
 /**
+ *	Generated after a successful [Set Faq Url](ctp:api:type:StoreSetFaqUrlAction) update action.
+ *
+ */
+export interface StoreFaqUrlSetMessage extends IMessage {
+  readonly type: 'StoreFaqUrlSet'
+  /**
+   *	Unique identifier of the Message. Can be used to track which Messages have been processed.
+   *
+   */
+  readonly id: string
+  /**
+   *	Version of a resource. In case of Messages, this is always `1`.
+   *
+   */
+  readonly version: number
+  /**
+   *	Date and time (UTC) the Message was generated.
+   *
+   */
+  readonly createdAt: string
+  /**
+   *	Value of `createdAt`.
+   *
+   */
+  readonly lastModifiedAt: string
+  /**
+   *	IDs and references that last modified the Message.
+   *
+   *
+   */
+  readonly lastModifiedBy?: LastModifiedBy
+  /**
+   *	IDs and references that created the Message.
+   *
+   *
+   */
+  readonly createdBy?: CreatedBy
+  /**
+   *	Message number in relation to other Messages for a given resource. The `sequenceNumber` of the next Message for the resource is the successor of the `sequenceNumber` of the current Message. Meaning, the `sequenceNumber` of the next Message equals the `sequenceNumber` of the current Message + 1.
+   *	`sequenceNumber` can be used to ensure that Messages are processed in the correct order for a particular resource.
+   *
+   *
+   */
+  readonly sequenceNumber: number
+  /**
+   *	[Reference](ctp:api:type:Reference) to the resource on which the change or action was performed.
+   *
+   *
+   */
+  readonly resource: Reference
+  /**
+   *	Version of the resource on which the change or action was performed.
+   *
+   *
+   */
+  readonly resourceVersion: number
+  /**
+   *	User-provided identifiers of the resource, such as `key` or `externalId`. Only present if the resource has such identifiers.
+   *
+   *
+   */
+  readonly resourceUserProvidedIdentifiers?: UserProvidedIdentifiers
+  /**
+   *	The `faqUrl` of the [Store](ctp:api:type:Store) after the [Set Faq Url](ctp:api:type:StoreSetFaqUrlAction) update action.
+   *
+   *
+   */
+  readonly faqUrl?: string
+}
+/**
+ *	Generated after a successful [Set Imprint Url](ctp:api:type:StoreSetImprintUrlAction) update action.
+ *
+ */
+export interface StoreImprintUrlSetMessage extends IMessage {
+  readonly type: 'StoreImprintUrlSet'
+  /**
+   *	Unique identifier of the Message. Can be used to track which Messages have been processed.
+   *
+   */
+  readonly id: string
+  /**
+   *	Version of a resource. In case of Messages, this is always `1`.
+   *
+   */
+  readonly version: number
+  /**
+   *	Date and time (UTC) the Message was generated.
+   *
+   */
+  readonly createdAt: string
+  /**
+   *	Value of `createdAt`.
+   *
+   */
+  readonly lastModifiedAt: string
+  /**
+   *	IDs and references that last modified the Message.
+   *
+   *
+   */
+  readonly lastModifiedBy?: LastModifiedBy
+  /**
+   *	IDs and references that created the Message.
+   *
+   *
+   */
+  readonly createdBy?: CreatedBy
+  /**
+   *	Message number in relation to other Messages for a given resource. The `sequenceNumber` of the next Message for the resource is the successor of the `sequenceNumber` of the current Message. Meaning, the `sequenceNumber` of the next Message equals the `sequenceNumber` of the current Message + 1.
+   *	`sequenceNumber` can be used to ensure that Messages are processed in the correct order for a particular resource.
+   *
+   *
+   */
+  readonly sequenceNumber: number
+  /**
+   *	[Reference](ctp:api:type:Reference) to the resource on which the change or action was performed.
+   *
+   *
+   */
+  readonly resource: Reference
+  /**
+   *	Version of the resource on which the change or action was performed.
+   *
+   *
+   */
+  readonly resourceVersion: number
+  /**
+   *	User-provided identifiers of the resource, such as `key` or `externalId`. Only present if the resource has such identifiers.
+   *
+   *
+   */
+  readonly resourceUserProvidedIdentifiers?: UserProvidedIdentifiers
+  /**
+   *	The `imprintUrl` of the [Store](ctp:api:type:Store) after the [Set Imprint Url](ctp:api:type:StoreSetImprintUrlAction) update action.
+   *
+   *
+   */
+  readonly imprintUrl?: string
+}
+/**
  *	Generated after a successful [Set Languages](ctp:api:type:StoreSetLanguagesAction) update action.
  *
  */
@@ -25044,6 +25638,146 @@ export interface StoreNameSetMessage extends IMessage {
   readonly nameAllLocales?: LocalizedString[]
 }
 /**
+ *	Generated after a successful [Set Order Url Template](ctp:api:type:StoreSetOrderUrlTemplateAction) update action.
+ *
+ */
+export interface StoreOrderUrlTemplateSetMessage extends IMessage {
+  readonly type: 'StoreOrderUrlTemplateSet'
+  /**
+   *	Unique identifier of the Message. Can be used to track which Messages have been processed.
+   *
+   */
+  readonly id: string
+  /**
+   *	Version of a resource. In case of Messages, this is always `1`.
+   *
+   */
+  readonly version: number
+  /**
+   *	Date and time (UTC) the Message was generated.
+   *
+   */
+  readonly createdAt: string
+  /**
+   *	Value of `createdAt`.
+   *
+   */
+  readonly lastModifiedAt: string
+  /**
+   *	IDs and references that last modified the Message.
+   *
+   *
+   */
+  readonly lastModifiedBy?: LastModifiedBy
+  /**
+   *	IDs and references that created the Message.
+   *
+   *
+   */
+  readonly createdBy?: CreatedBy
+  /**
+   *	Message number in relation to other Messages for a given resource. The `sequenceNumber` of the next Message for the resource is the successor of the `sequenceNumber` of the current Message. Meaning, the `sequenceNumber` of the next Message equals the `sequenceNumber` of the current Message + 1.
+   *	`sequenceNumber` can be used to ensure that Messages are processed in the correct order for a particular resource.
+   *
+   *
+   */
+  readonly sequenceNumber: number
+  /**
+   *	[Reference](ctp:api:type:Reference) to the resource on which the change or action was performed.
+   *
+   *
+   */
+  readonly resource: Reference
+  /**
+   *	Version of the resource on which the change or action was performed.
+   *
+   *
+   */
+  readonly resourceVersion: number
+  /**
+   *	User-provided identifiers of the resource, such as `key` or `externalId`. Only present if the resource has such identifiers.
+   *
+   *
+   */
+  readonly resourceUserProvidedIdentifiers?: UserProvidedIdentifiers
+  /**
+   *	The `orderUrlTemplate` of the [Store](ctp:api:type:Store) after the [Set Order Url Template](ctp:api:type:StoreSetOrderUrlTemplateAction) update action.
+   *
+   *
+   */
+  readonly orderUrlTemplate?: string
+}
+/**
+ *	Generated after a successful [Set Privacy Policy Url](ctp:api:type:StoreSetPrivacyPolicyUrlAction) update action.
+ *
+ */
+export interface StorePrivacyPolicyUrlSetMessage extends IMessage {
+  readonly type: 'StorePrivacyPolicyUrlSet'
+  /**
+   *	Unique identifier of the Message. Can be used to track which Messages have been processed.
+   *
+   */
+  readonly id: string
+  /**
+   *	Version of a resource. In case of Messages, this is always `1`.
+   *
+   */
+  readonly version: number
+  /**
+   *	Date and time (UTC) the Message was generated.
+   *
+   */
+  readonly createdAt: string
+  /**
+   *	Value of `createdAt`.
+   *
+   */
+  readonly lastModifiedAt: string
+  /**
+   *	IDs and references that last modified the Message.
+   *
+   *
+   */
+  readonly lastModifiedBy?: LastModifiedBy
+  /**
+   *	IDs and references that created the Message.
+   *
+   *
+   */
+  readonly createdBy?: CreatedBy
+  /**
+   *	Message number in relation to other Messages for a given resource. The `sequenceNumber` of the next Message for the resource is the successor of the `sequenceNumber` of the current Message. Meaning, the `sequenceNumber` of the next Message equals the `sequenceNumber` of the current Message + 1.
+   *	`sequenceNumber` can be used to ensure that Messages are processed in the correct order for a particular resource.
+   *
+   *
+   */
+  readonly sequenceNumber: number
+  /**
+   *	[Reference](ctp:api:type:Reference) to the resource on which the change or action was performed.
+   *
+   *
+   */
+  readonly resource: Reference
+  /**
+   *	Version of the resource on which the change or action was performed.
+   *
+   *
+   */
+  readonly resourceVersion: number
+  /**
+   *	User-provided identifiers of the resource, such as `key` or `externalId`. Only present if the resource has such identifiers.
+   *
+   *
+   */
+  readonly resourceUserProvidedIdentifiers?: UserProvidedIdentifiers
+  /**
+   *	The `privacyPolicyUrl` of the [Store](ctp:api:type:Store) after the [Set Privacy Policy Url](ctp:api:type:StoreSetPrivacyPolicyUrlAction) update action.
+   *
+   *
+   */
+  readonly privacyPolicyUrl?: string
+}
+/**
  *	Generated by a successful [Add Product Selection](ctp:api:type:StoreAddProductSelectionAction),
  *	[Remove Product Selection](ctp:api:type:StoreRemoveProductSelectionAction),
  *	[Set Product Selections](ctp:api:type:StoreSetProductSelectionsAction),
@@ -25129,6 +25863,146 @@ export interface StoreProductSelectionsChangedMessage extends IMessage {
   readonly updatedProductSelections?: ProductSelectionSetting[]
 }
 /**
+ *	Generated after a successful [Set Refund Policy Url](ctp:api:type:StoreSetRefundPolicyUrlAction) update action.
+ *
+ */
+export interface StoreRefundPolicyUrlSetMessage extends IMessage {
+  readonly type: 'StoreRefundPolicyUrlSet'
+  /**
+   *	Unique identifier of the Message. Can be used to track which Messages have been processed.
+   *
+   */
+  readonly id: string
+  /**
+   *	Version of a resource. In case of Messages, this is always `1`.
+   *
+   */
+  readonly version: number
+  /**
+   *	Date and time (UTC) the Message was generated.
+   *
+   */
+  readonly createdAt: string
+  /**
+   *	Value of `createdAt`.
+   *
+   */
+  readonly lastModifiedAt: string
+  /**
+   *	IDs and references that last modified the Message.
+   *
+   *
+   */
+  readonly lastModifiedBy?: LastModifiedBy
+  /**
+   *	IDs and references that created the Message.
+   *
+   *
+   */
+  readonly createdBy?: CreatedBy
+  /**
+   *	Message number in relation to other Messages for a given resource. The `sequenceNumber` of the next Message for the resource is the successor of the `sequenceNumber` of the current Message. Meaning, the `sequenceNumber` of the next Message equals the `sequenceNumber` of the current Message + 1.
+   *	`sequenceNumber` can be used to ensure that Messages are processed in the correct order for a particular resource.
+   *
+   *
+   */
+  readonly sequenceNumber: number
+  /**
+   *	[Reference](ctp:api:type:Reference) to the resource on which the change or action was performed.
+   *
+   *
+   */
+  readonly resource: Reference
+  /**
+   *	Version of the resource on which the change or action was performed.
+   *
+   *
+   */
+  readonly resourceVersion: number
+  /**
+   *	User-provided identifiers of the resource, such as `key` or `externalId`. Only present if the resource has such identifiers.
+   *
+   *
+   */
+  readonly resourceUserProvidedIdentifiers?: UserProvidedIdentifiers
+  /**
+   *	The `refundPolicyUrl` of the [Store](ctp:api:type:Store) after the [Set Refund Policy Url](ctp:api:type:StoreSetRefundPolicyUrlAction) update action.
+   *
+   *
+   */
+  readonly refundPolicyUrl?: string
+}
+/**
+ *	Generated after a successful [Set Shipping Policy Url](ctp:api:type:StoreSetShippingPolicyUrlAction) update action.
+ *
+ */
+export interface StoreShippingPolicyUrlSetMessage extends IMessage {
+  readonly type: 'StoreShippingPolicyUrlSet'
+  /**
+   *	Unique identifier of the Message. Can be used to track which Messages have been processed.
+   *
+   */
+  readonly id: string
+  /**
+   *	Version of a resource. In case of Messages, this is always `1`.
+   *
+   */
+  readonly version: number
+  /**
+   *	Date and time (UTC) the Message was generated.
+   *
+   */
+  readonly createdAt: string
+  /**
+   *	Value of `createdAt`.
+   *
+   */
+  readonly lastModifiedAt: string
+  /**
+   *	IDs and references that last modified the Message.
+   *
+   *
+   */
+  readonly lastModifiedBy?: LastModifiedBy
+  /**
+   *	IDs and references that created the Message.
+   *
+   *
+   */
+  readonly createdBy?: CreatedBy
+  /**
+   *	Message number in relation to other Messages for a given resource. The `sequenceNumber` of the next Message for the resource is the successor of the `sequenceNumber` of the current Message. Meaning, the `sequenceNumber` of the next Message equals the `sequenceNumber` of the current Message + 1.
+   *	`sequenceNumber` can be used to ensure that Messages are processed in the correct order for a particular resource.
+   *
+   *
+   */
+  readonly sequenceNumber: number
+  /**
+   *	[Reference](ctp:api:type:Reference) to the resource on which the change or action was performed.
+   *
+   *
+   */
+  readonly resource: Reference
+  /**
+   *	Version of the resource on which the change or action was performed.
+   *
+   *
+   */
+  readonly resourceVersion: number
+  /**
+   *	User-provided identifiers of the resource, such as `key` or `externalId`. Only present if the resource has such identifiers.
+   *
+   *
+   */
+  readonly resourceUserProvidedIdentifiers?: UserProvidedIdentifiers
+  /**
+   *	The `shippingPolicyUrl` of the [Store](ctp:api:type:Store) after the [Set Shipping Policy Url](ctp:api:type:StoreSetShippingPolicyUrlAction) update action.
+   *
+   *
+   */
+  readonly shippingPolicyUrl?: string
+}
+/**
  *	Generated after a successful [Add Supply Channel](ctp:api:type:StoreAddSupplyChannelAction),
  *	[Remove Supply Channel](ctp:api:type:StoreRemoveSupplyChannelAction), or
  *	[Set Supply Channels](ctp:api:type:StoreSetSupplyChannelsAction) update action.
@@ -25206,6 +26080,76 @@ export interface StoreSupplyChannelsChangedMessage extends IMessage {
   readonly removedSupplyChannels?: ChannelReference[]
 }
 /**
+ *	Generated after a successful [Set Terms Of Service Url](ctp:api:type:StoreSetTermsOfServiceUrlAction) update action.
+ *
+ */
+export interface StoreTermsOfServiceUrlSetMessage extends IMessage {
+  readonly type: 'StoreTermsOfServiceUrlSet'
+  /**
+   *	Unique identifier of the Message. Can be used to track which Messages have been processed.
+   *
+   */
+  readonly id: string
+  /**
+   *	Version of a resource. In case of Messages, this is always `1`.
+   *
+   */
+  readonly version: number
+  /**
+   *	Date and time (UTC) the Message was generated.
+   *
+   */
+  readonly createdAt: string
+  /**
+   *	Value of `createdAt`.
+   *
+   */
+  readonly lastModifiedAt: string
+  /**
+   *	IDs and references that last modified the Message.
+   *
+   *
+   */
+  readonly lastModifiedBy?: LastModifiedBy
+  /**
+   *	IDs and references that created the Message.
+   *
+   *
+   */
+  readonly createdBy?: CreatedBy
+  /**
+   *	Message number in relation to other Messages for a given resource. The `sequenceNumber` of the next Message for the resource is the successor of the `sequenceNumber` of the current Message. Meaning, the `sequenceNumber` of the next Message equals the `sequenceNumber` of the current Message + 1.
+   *	`sequenceNumber` can be used to ensure that Messages are processed in the correct order for a particular resource.
+   *
+   *
+   */
+  readonly sequenceNumber: number
+  /**
+   *	[Reference](ctp:api:type:Reference) to the resource on which the change or action was performed.
+   *
+   *
+   */
+  readonly resource: Reference
+  /**
+   *	Version of the resource on which the change or action was performed.
+   *
+   *
+   */
+  readonly resourceVersion: number
+  /**
+   *	User-provided identifiers of the resource, such as `key` or `externalId`. Only present if the resource has such identifiers.
+   *
+   *
+   */
+  readonly resourceUserProvidedIdentifiers?: UserProvidedIdentifiers
+  /**
+   *	The `termsOfServiceUrl` of the [Store](ctp:api:type:Store) after the [Set Terms Of Service Url](ctp:api:type:StoreSetTermsOfServiceUrlAction) update action.
+   *
+   *
+   */
+  readonly termsOfServiceUrl?: string
+}
+/**
  *	User-provided identifiers present on the resource for which the Message is created. The value of the identifier stored in the Message corresponds to the one that was set on the resource at the version shown in `resourceVersion`.
  *
  */
@@ -25247,7 +26191,7 @@ export interface UserProvidedIdentifiers {
   readonly containerAndKey?: ContainerAndKey
 }
 /**
- *	Generated after a successful [Create Variant](/../api/projects/variants#create-variant) request.
+ *	Generated after a successful [Create Variant](ctp:api:endpoint:/{projectKey}/variants:POST) request.
  *
  */
 export interface VariantCreatedMessage extends IMessage {
@@ -25311,11 +26255,11 @@ export interface VariantCreatedMessage extends IMessage {
    */
   readonly resourceUserProvidedIdentifiers?: UserProvidedIdentifiers
   /**
-   *	Unique identifier of the Product to which the Variant belongs.
+   *	Reference to the Product containing the Variant.
    *
    *
    */
-  readonly productId: string
+  readonly product: ProductReference
   /**
    *	Unique identifier of the Variant within its parent Product.
    *
@@ -25360,7 +26304,7 @@ export interface VariantCreatedMessage extends IMessage {
   readonly publish: boolean
 }
 /**
- *	Generated after a successful [Delete Variant](/../api/projects/variants#delete-variant) request.
+ *	Generated after a successful [Delete Variant](/api/projects/variants#delete-variant) request.
  *
  */
 export interface VariantDeletedMessage extends IMessage {
@@ -25422,6 +26366,12 @@ export interface VariantDeletedMessage extends IMessage {
    *
    */
   readonly resourceUserProvidedIdentifiers?: UserProvidedIdentifiers
+  /**
+   *	Reference to the Product containing the Variant.
+   *
+   *
+   */
+  readonly product: ProductReference
 }
 /**
  *	Generated after a successful [Add External Image](ctp:api:type:VariantAddExternalImageAction) update action.
@@ -25486,6 +26436,12 @@ export interface VariantImageAddedMessage extends IMessage {
    *
    */
   readonly resourceUserProvidedIdentifiers?: UserProvidedIdentifiers
+  /**
+   *	Reference to the Product containing the Variant.
+   *
+   *
+   */
+  readonly product: ProductReference
   /**
    *	[Image](ctp:api:type:Image) that was added.
    *
@@ -25562,6 +26518,12 @@ export interface VariantImagesSetMessage extends IMessage {
    *
    */
   readonly resourceUserProvidedIdentifiers?: UserProvidedIdentifiers
+  /**
+   *	Reference to the Product containing the Variant.
+   *
+   *
+   */
+  readonly product: ProductReference
   /**
    *	The images that were set on the Variant.
    *
@@ -25645,6 +26607,12 @@ export interface VariantKeySetMessage extends IMessage {
    */
   readonly resourceUserProvidedIdentifiers?: UserProvidedIdentifiers
   /**
+   *	Reference to the Product containing the Variant.
+   *
+   *
+   */
+  readonly product: ProductReference
+  /**
    *	The key that was set on the Variant.
    *
    *
@@ -25658,7 +26626,7 @@ export interface VariantKeySetMessage extends IMessage {
   readonly oldKey?: string
 }
 /**
- *	Generated after a successful [Publish](/../api/projects/variants#publish) update action.
+ *	Generated after a successful [Publish](ctp:api:type:VariantPublishAction) update action.
  *
  */
 export interface VariantPublishedMessage extends IMessage {
@@ -25720,6 +26688,12 @@ export interface VariantPublishedMessage extends IMessage {
    *
    */
   readonly resourceUserProvidedIdentifiers?: UserProvidedIdentifiers
+  /**
+   *	Reference to the Product containing the Variant.
+   *
+   *
+   */
+  readonly product: ProductReference
 }
 /**
  *	Generated after a successful [Set SKU](ctp:api:type:VariantSetSkuAction) update action.
@@ -25785,6 +26759,12 @@ export interface VariantSkuSetMessage extends IMessage {
    */
   readonly resourceUserProvidedIdentifiers?: UserProvidedIdentifiers
   /**
+   *	Reference to the Product containing the Variant.
+   *
+   *
+   */
+  readonly product: ProductReference
+  /**
    *	The SKU that was set on the Variant.
    *
    *
@@ -25804,7 +26784,7 @@ export interface VariantSkuSetMessage extends IMessage {
   readonly staged: boolean
 }
 /**
- *	Generated after a successful [Staged Changes Removed](/../api/projects/variants#remove-staged-changes) update action.
+ *	Generated after a successful [Staged Changes Removed](ctp:api:type:VariantRemoveStagedChangesAction) update action.
  *
  */
 export interface VariantStagedChangesRemovedMessage extends IMessage {
@@ -25866,9 +26846,15 @@ export interface VariantStagedChangesRemovedMessage extends IMessage {
    *
    */
   readonly resourceUserProvidedIdentifiers?: UserProvidedIdentifiers
+  /**
+   *	Reference to the Product containing the Variant.
+   *
+   *
+   */
+  readonly product: ProductReference
 }
 /**
- *	Generated after a successful [Unpublish](/../api/projects/variants#unpublish) update action.
+ *	Generated after a successful [Unpublish](ctp:api:type:VariantUnpublishAction) update action.
  *
  */
 export interface VariantUnpublishedMessage extends IMessage {
@@ -25931,7 +26917,7 @@ export interface VariantUnpublishedMessage extends IMessage {
    */
   readonly resourceUserProvidedIdentifiers?: UserProvidedIdentifiers
   /**
-   *	Reference to the Product containing the Variant that was unpublished.
+   *	Reference to the Product containing the Variant.
    *
    *
    */
@@ -26002,6 +26988,7 @@ export type MessagePayload =
   | CartDiscountStoreAddedMessagePayload
   | CartDiscountStoreRemovedMessagePayload
   | CartDiscountStoresSetMessagePayload
+  | CartEstimatedDeliverySetMessagePayload
   | CartFrozenMessagePayload
   | CartLockedMessagePayload
   | CartPurchaseOrderNumberSetMessagePayload
@@ -26098,6 +27085,7 @@ export type MessagePayload =
   | OrderDiscountCodeRemovedMessagePayload
   | OrderDiscountCodeStateSetMessagePayload
   | OrderEditAppliedMessagePayload
+  | OrderEstimatedDeliverySetMessagePayload
   | OrderImportedMessagePayload
   | OrderLineItemAddedMessagePayload
   | OrderLineItemDiscountSetMessagePayload
@@ -26218,6 +27206,7 @@ export type MessagePayload =
   | RecurringOrderExpiresAtSetMessagePayload
   | RecurringOrderFailedMessagePayload
   | RecurringOrderKeySetMessagePayload
+  | RecurringOrderNowRequestedMessagePayload
   | RecurringOrderScheduleSetMessagePayload
   | RecurringOrderStartsAtSetMessagePayload
   | RecurringOrderStateChangedMessagePayload
@@ -26252,14 +27241,24 @@ export type MessagePayload =
   | StandalonePriceValidFromSetMessagePayload
   | StandalonePriceValidUntilSetMessagePayload
   | StandalonePriceValueChangedMessagePayload
+  | StoreCheckoutUrlTemplateSetMessagePayload
+  | StoreContactUrlSetMessagePayload
+  | StoreCookiePolicyUrlSetMessagePayload
   | StoreCountriesChangedMessagePayload
   | StoreCreatedMessagePayload
   | StoreDeletedMessagePayload
   | StoreDistributionChannelsChangedMessagePayload
+  | StoreFaqUrlSetMessagePayload
+  | StoreImprintUrlSetMessagePayload
   | StoreLanguagesChangedMessagePayload
   | StoreNameSetMessagePayload
+  | StoreOrderUrlTemplateSetMessagePayload
+  | StorePrivacyPolicyUrlSetMessagePayload
   | StoreProductSelectionsChangedMessagePayload
+  | StoreRefundPolicyUrlSetMessagePayload
+  | StoreShippingPolicyUrlSetMessagePayload
   | StoreSupplyChannelsChangedMessagePayload
+  | StoreTermsOfServiceUrlSetMessagePayload
   | VariantCreatedMessagePayload
   | VariantDeletedMessagePayload
   | VariantImageAddedMessagePayload
@@ -27306,6 +28305,25 @@ export interface CartDiscountStoresSetMessagePayload extends IMessagePayload {
    *
    */
   readonly stores: StoreKeyReference[]
+}
+/**
+ *	Generated after a successful [Set Estimated Delivery](ctp:api:type:CartSetEstimatedDeliveryAction) update action.
+ *
+ */
+export interface CartEstimatedDeliverySetMessagePayload extends IMessagePayload {
+  readonly type: 'CartEstimatedDeliverySet'
+  /**
+   *	Estimated delivery window on the [Cart](ctp:api:type:Cart) after the [Set Estimated Delivery](ctp:api:type:CartSetEstimatedDeliveryAction) update action.
+   *
+   *
+   */
+  readonly estimatedDelivery?: EstimatedDelivery
+  /**
+   *	`key` of the [Shipping](ctp:api:type:Shipping) that was updated. Only present for Carts with `Multiple` [ShippingMode](ctp:api:type:ShippingMode).
+   *
+   *
+   */
+  readonly shippingKey?: string
 }
 /**
  *	Generated after a successful [Freeze Cart](ctp:api:type:CartFreezeCartAction) update action.
@@ -28406,6 +29424,7 @@ export type OrderMessagePayload =
   | OrderDiscountCodeRemovedMessagePayload
   | OrderDiscountCodeStateSetMessagePayload
   | OrderEditAppliedMessagePayload
+  | OrderEstimatedDeliverySetMessagePayload
   | OrderImportedMessagePayload
   | OrderLineItemAddedMessagePayload
   | OrderLineItemDiscountSetMessagePayload
@@ -28774,7 +29793,7 @@ export interface OrderBusinessUnitSetMessagePayload extends IOrderMessagePayload
    *
    *
    */
-  readonly oldbusinessUnit?: BusinessUnitKeyReference
+  readonly oldBusinessUnit?: BusinessUnitKeyReference
 }
 /**
  *	Generated after an Order is successfully created according to the defined schedule of a Recurring Order.
@@ -29109,7 +30128,7 @@ export interface OrderDiscountCodeRemovedMessagePayload extends IOrderMessagePay
   readonly discountCode: DiscountCodeReference
 }
 /**
- *	Generated after the [DiscountCodeState](ctp:api:type:DiscountCodeState) changes due to a [recalculation](/api/projects/carts#recalculate).
+ *	Generated after the [DiscountCodeState](ctp:api:type:DiscountCodeState) changes due to a [recalculation](ctp:api:type:CartRecalculateAction).
  *
  */
 export interface OrderDiscountCodeStateSetMessagePayload extends IOrderMessagePayload {
@@ -29151,6 +30170,25 @@ export interface OrderEditAppliedMessagePayload extends IOrderMessagePayload {
    *
    */
   readonly result: OrderEditApplied
+}
+/**
+ *	Generated after a successful [Set Estimated Delivery](ctp:api:type:OrderSetEstimatedDeliveryAction) update action.
+ *
+ */
+export interface OrderEstimatedDeliverySetMessagePayload extends IOrderMessagePayload {
+  readonly type: 'OrderEstimatedDeliverySet'
+  /**
+   *	Estimated delivery window on the [Order](ctp:api:type:Order) after the [Set Estimated Delivery](ctp:api:type:OrderSetEstimatedDeliveryAction) update action.
+   *
+   *
+   */
+  readonly estimatedDelivery?: EstimatedDelivery
+  /**
+   *	`key` of the [Shipping](ctp:api:type:Shipping) that was updated. Only present for Orders with `Multiple` [ShippingMode](ctp:api:type:ShippingMode).
+   *
+   *
+   */
+  readonly shippingKey?: string
 }
 /**
  *	Generated after a successful [Order Import](ctp:api:endpoint:/{projectKey}/orders/import:POST).
@@ -29229,7 +30267,7 @@ export interface OrderLineItemDiscountSetMessagePayload extends IOrderMessagePay
   readonly taxedPricePortions: MethodTaxedPrice[]
 }
 /**
- *	Generated after a successful [Set LineItem DistributionChannel](/api/projects/order-edits#set-lineitem-distributionchannel) update action.
+ *	Generated after a successful [Set LineItem DistributionChannel](ctp:api:type:StagedOrderSetLineItemDistributionChannelAction) update action.
  *
  */
 export interface OrderLineItemDistributionChannelSetMessagePayload extends IOrderMessagePayload {
@@ -30297,7 +31335,7 @@ export interface ProductDeletedMessagePayload extends IMessagePayload {
   readonly currentProjection?: ProductProjection
 }
 /**
- *	Generated after a successful [Add External Image](ctp:api:type:ProductAddExternalImageAction) update action or after the successful [upload of an image](/api/projects/products#upload-product-image).
+ *	Generated after a successful [Add External Image](ctp:api:type:ProductAddExternalImageAction) update action or after the successful [upload of an image](ctp:api:endpoint:/{projectKey}/products/{id}/images:POST).
  *
  */
 export interface ProductImageAddedMessagePayload extends IMessagePayload {
@@ -30916,8 +31954,8 @@ export interface ProductStateTransitionMessagePayload extends IMessagePayload {
   readonly force: boolean
 }
 /**
- *	Generated after a successful [Create Product Tailoring](/api/projects/product-tailoring#create-producttailoring) or
- *	[Create Product Tailoring in Store](/api/projects/product-tailoring#create-producttailoring-in-store) request.
+ *	Generated after a successful [Create Product Tailoring](ctp:api:endpoint:/{projectKey}/product-tailoring:POST) or
+ *	[Create Product Tailoring in Store](ctp:api:endpoint:/{projectKey}/in-store/key={storeKey}/product-tailoring:POST) request.
  *
  */
 export interface ProductTailoringCreatedMessagePayload extends IMessagePayload {
@@ -31802,6 +32840,26 @@ export interface RecurringOrderKeySetMessagePayload extends IMessagePayload {
   readonly oldKey?: string
 }
 /**
+ *	Generated after a successful [Request Order Now](ctp:api:type:RecurringOrderRequestOrderNowAction) update action.
+ *	This Message is generated when the request is accepted, not when the Order is created. The resulting Order generates the [OrderCreatedFromRecurringOrder](ctp:api:type:OrderCreatedFromRecurringOrderMessage) Message.
+ *
+ */
+export interface RecurringOrderNowRequestedMessagePayload extends IMessagePayload {
+  readonly type: 'RecurringOrderNowRequested'
+  /**
+   *	Date and time (UTC) the early Order was requested.
+   *
+   *
+   */
+  readonly requestedAt: string
+  /**
+   *	Note provided in the [Request Order Now](ctp:api:type:RecurringOrderRequestOrderNowAction) update action.
+   *
+   *
+   */
+  readonly reason?: string
+}
+/**
  *	Generated after a successful [Set Schedule](ctp:api:type:RecurringOrderSetScheduleAction) update action.
  *
  */
@@ -32386,6 +33444,45 @@ export interface StandalonePriceValueChangedMessagePayload extends IMessagePaylo
   readonly oldValue?: TypedMoney
 }
 /**
+ *	Generated after a successful [Set Checkout Url Template](ctp:api:type:StoreSetCheckoutUrlTemplateAction) update action.
+ *
+ */
+export interface StoreCheckoutUrlTemplateSetMessagePayload extends IMessagePayload {
+  readonly type: 'StoreCheckoutUrlTemplateSet'
+  /**
+   *	The `checkoutUrlTemplate` of the [Store](ctp:api:type:Store) after the [Set Checkout Url Template](ctp:api:type:StoreSetCheckoutUrlTemplateAction) update action.
+   *
+   *
+   */
+  readonly checkoutUrlTemplate?: string
+}
+/**
+ *	Generated after a successful [Set Contact Url](ctp:api:type:StoreSetContactUrlAction) update action.
+ *
+ */
+export interface StoreContactUrlSetMessagePayload extends IMessagePayload {
+  readonly type: 'StoreContactUrlSet'
+  /**
+   *	The `contactUrl` of the [Store](ctp:api:type:Store) after the [Set Contact Url](ctp:api:type:StoreSetContactUrlAction) update action.
+   *
+   *
+   */
+  readonly contactUrl?: string
+}
+/**
+ *	Generated after a successful [Set Cookie Policy Url](ctp:api:type:StoreSetCookiePolicyUrlAction) update action.
+ *
+ */
+export interface StoreCookiePolicyUrlSetMessagePayload extends IMessagePayload {
+  readonly type: 'StoreCookiePolicyUrlSet'
+  /**
+   *	The `cookiePolicyUrl` of the [Store](ctp:api:type:Store) after the [Set Cookie Policy Url](ctp:api:type:StoreSetCookiePolicyUrlAction) update action.
+   *
+   *
+   */
+  readonly cookiePolicyUrl?: string
+}
+/**
  *	Generated after a successful [Add Country](ctp:api:type:StoreAddCountryAction),
  *	[Remove Country](ctp:api:type:StoreRemoveCountryAction), or
  *	[Set Countries](ctp:api:type:StoreSetCountriesAction) update action.
@@ -32483,6 +33580,32 @@ export interface StoreDistributionChannelsChangedMessagePayload extends IMessage
   readonly removedDistributionChannels?: ChannelReference[]
 }
 /**
+ *	Generated after a successful [Set Faq Url](ctp:api:type:StoreSetFaqUrlAction) update action.
+ *
+ */
+export interface StoreFaqUrlSetMessagePayload extends IMessagePayload {
+  readonly type: 'StoreFaqUrlSet'
+  /**
+   *	The `faqUrl` of the [Store](ctp:api:type:Store) after the [Set Faq Url](ctp:api:type:StoreSetFaqUrlAction) update action.
+   *
+   *
+   */
+  readonly faqUrl?: string
+}
+/**
+ *	Generated after a successful [Set Imprint Url](ctp:api:type:StoreSetImprintUrlAction) update action.
+ *
+ */
+export interface StoreImprintUrlSetMessagePayload extends IMessagePayload {
+  readonly type: 'StoreImprintUrlSet'
+  /**
+   *	The `imprintUrl` of the [Store](ctp:api:type:Store) after the [Set Imprint Url](ctp:api:type:StoreSetImprintUrlAction) update action.
+   *
+   *
+   */
+  readonly imprintUrl?: string
+}
+/**
  *	Generated after a successful [Set Languages](ctp:api:type:StoreSetLanguagesAction) update action.
  *
  */
@@ -32521,6 +33644,32 @@ export interface StoreNameSetMessagePayload extends IMessagePayload {
   readonly nameAllLocales?: LocalizedString[]
 }
 /**
+ *	Generated after a successful [Set Order Url Template](ctp:api:type:StoreSetOrderUrlTemplateAction) update action.
+ *
+ */
+export interface StoreOrderUrlTemplateSetMessagePayload extends IMessagePayload {
+  readonly type: 'StoreOrderUrlTemplateSet'
+  /**
+   *	The `orderUrlTemplate` of the [Store](ctp:api:type:Store) after the [Set Order Url Template](ctp:api:type:StoreSetOrderUrlTemplateAction) update action.
+   *
+   *
+   */
+  readonly orderUrlTemplate?: string
+}
+/**
+ *	Generated after a successful [Set Privacy Policy Url](ctp:api:type:StoreSetPrivacyPolicyUrlAction) update action.
+ *
+ */
+export interface StorePrivacyPolicyUrlSetMessagePayload extends IMessagePayload {
+  readonly type: 'StorePrivacyPolicyUrlSet'
+  /**
+   *	The `privacyPolicyUrl` of the [Store](ctp:api:type:Store) after the [Set Privacy Policy Url](ctp:api:type:StoreSetPrivacyPolicyUrlAction) update action.
+   *
+   *
+   */
+  readonly privacyPolicyUrl?: string
+}
+/**
  *	Generated by a successful [Add Product Selection](ctp:api:type:StoreAddProductSelectionAction),
  *	[Remove Product Selection](ctp:api:type:StoreRemoveProductSelectionAction),
  *	[Set Product Selections](ctp:api:type:StoreSetProductSelectionsAction),
@@ -32549,6 +33698,32 @@ export interface StoreProductSelectionsChangedMessagePayload extends IMessagePay
   readonly updatedProductSelections?: ProductSelectionSetting[]
 }
 /**
+ *	Generated after a successful [Set Refund Policy Url](ctp:api:type:StoreSetRefundPolicyUrlAction) update action.
+ *
+ */
+export interface StoreRefundPolicyUrlSetMessagePayload extends IMessagePayload {
+  readonly type: 'StoreRefundPolicyUrlSet'
+  /**
+   *	The `refundPolicyUrl` of the [Store](ctp:api:type:Store) after the [Set Refund Policy Url](ctp:api:type:StoreSetRefundPolicyUrlAction) update action.
+   *
+   *
+   */
+  readonly refundPolicyUrl?: string
+}
+/**
+ *	Generated after a successful [Set Shipping Policy Url](ctp:api:type:StoreSetShippingPolicyUrlAction) update action.
+ *
+ */
+export interface StoreShippingPolicyUrlSetMessagePayload extends IMessagePayload {
+  readonly type: 'StoreShippingPolicyUrlSet'
+  /**
+   *	The `shippingPolicyUrl` of the [Store](ctp:api:type:Store) after the [Set Shipping Policy Url](ctp:api:type:StoreSetShippingPolicyUrlAction) update action.
+   *
+   *
+   */
+  readonly shippingPolicyUrl?: string
+}
+/**
  *	Generated after a successful [Add Supply Channel](ctp:api:type:StoreAddSupplyChannelAction),
  *	[Remove Supply Channel](ctp:api:type:StoreRemoveSupplyChannelAction), or
  *	[Set Supply Channels](ctp:api:type:StoreSetSupplyChannelsAction) update action.
@@ -32569,23 +33744,36 @@ export interface StoreSupplyChannelsChangedMessagePayload extends IMessagePayloa
   readonly removedSupplyChannels?: ChannelReference[]
 }
 /**
- *	Generated after a successful [Create Variant](/../api/projects/variants#create-variant) request.
+ *	Generated after a successful [Set Terms Of Service Url](ctp:api:type:StoreSetTermsOfServiceUrlAction) update action.
+ *
+ */
+export interface StoreTermsOfServiceUrlSetMessagePayload extends IMessagePayload {
+  readonly type: 'StoreTermsOfServiceUrlSet'
+  /**
+   *	The `termsOfServiceUrl` of the [Store](ctp:api:type:Store) after the [Set Terms Of Service Url](ctp:api:type:StoreSetTermsOfServiceUrlAction) update action.
+   *
+   *
+   */
+  readonly termsOfServiceUrl?: string
+}
+/**
+ *	Generated after a successful [Create Variant](ctp:api:endpoint:/{projectKey}/variants:POST) request.
  *
  */
 export interface VariantCreatedMessagePayload extends IMessagePayload {
   readonly type: 'VariantCreated'
+  /**
+   *	Reference to the Product containing the Variant.
+   *
+   *
+   */
+  readonly product: ProductReference
   /**
    *	Unique identifier of the Variant.
    *
    *
    */
   readonly id: string
-  /**
-   *	Unique identifier of the Product to which the Variant belongs.
-   *
-   *
-   */
-  readonly productId: string
   /**
    *	Unique identifier of the Variant within its parent Product.
    *
@@ -32630,11 +33818,17 @@ export interface VariantCreatedMessagePayload extends IMessagePayload {
   readonly publish: boolean
 }
 /**
- *	Generated after a successful [Delete Variant](/../api/projects/variants#delete-variant) request.
+ *	Generated after a successful [Delete Variant](/api/projects/variants#delete-variant) request.
  *
  */
 export interface VariantDeletedMessagePayload extends IMessagePayload {
   readonly type: 'VariantDeleted'
+  /**
+   *	Reference to the Product containing the Variant.
+   *
+   *
+   */
+  readonly product: ProductReference
 }
 /**
  *	Generated after a successful [Add External Image](ctp:api:type:VariantAddExternalImageAction) update action.
@@ -32642,6 +33836,12 @@ export interface VariantDeletedMessagePayload extends IMessagePayload {
  */
 export interface VariantImageAddedMessagePayload extends IMessagePayload {
   readonly type: 'VariantImageAdded'
+  /**
+   *	Reference to the Product containing the Variant.
+   *
+   *
+   */
+  readonly product: ProductReference
   /**
    *	[Image](ctp:api:type:Image) that was added.
    *
@@ -32661,6 +33861,12 @@ export interface VariantImageAddedMessagePayload extends IMessagePayload {
  */
 export interface VariantImagesSetMessagePayload extends IMessagePayload {
   readonly type: 'VariantImagesSet'
+  /**
+   *	Reference to the Product containing the Variant.
+   *
+   *
+   */
+  readonly product: ProductReference
   /**
    *	The images that were set on the Variant.
    *
@@ -32687,6 +33893,12 @@ export interface VariantImagesSetMessagePayload extends IMessagePayload {
 export interface VariantKeySetMessagePayload extends IMessagePayload {
   readonly type: 'VariantKeySet'
   /**
+   *	Reference to the Product containing the Variant.
+   *
+   *
+   */
+  readonly product: ProductReference
+  /**
    *	The key that was set on the Variant.
    *
    *
@@ -32700,11 +33912,17 @@ export interface VariantKeySetMessagePayload extends IMessagePayload {
   readonly oldKey?: string
 }
 /**
- *	Generated after a successful [Publish](/../api/projects/variants#publish) update action.
+ *	Generated after a successful [Publish](ctp:api:type:VariantPublishAction) update action.
  *
  */
 export interface VariantPublishedMessagePayload extends IMessagePayload {
   readonly type: 'VariantPublished'
+  /**
+   *	Reference to the Product containing the Variant.
+   *
+   *
+   */
+  readonly product: ProductReference
 }
 /**
  *	Generated after a successful [Set SKU](ctp:api:type:VariantSetSkuAction) update action.
@@ -32712,6 +33930,12 @@ export interface VariantPublishedMessagePayload extends IMessagePayload {
  */
 export interface VariantSkuSetMessagePayload extends IMessagePayload {
   readonly type: 'VariantSkuSet'
+  /**
+   *	Reference to the Product containing the Variant.
+   *
+   *
+   */
+  readonly product: ProductReference
   /**
    *	The SKU that was set on the Variant.
    *
@@ -32732,20 +33956,26 @@ export interface VariantSkuSetMessagePayload extends IMessagePayload {
   readonly staged: boolean
 }
 /**
- *	Generated after a successful [Staged Changes Removed](/../api/projects/variants#remove-staged-changes) update action.
+ *	Generated after a successful [Staged Changes Removed](ctp:api:type:VariantRemoveStagedChangesAction) update action.
  *
  */
 export interface VariantStagedChangesRemovedMessagePayload extends IMessagePayload {
   readonly type: 'VariantStagedChangesRemoved'
+  /**
+   *	Reference to the Product containing the Variant.
+   *
+   *
+   */
+  readonly product: ProductReference
 }
 /**
- *	Generated after a successful [Unpublish](/../api/projects/variants#unpublish) update action.
+ *	Generated after a successful [Unpublish](ctp:api:type:VariantUnpublishAction) update action.
  *
  */
 export interface VariantUnpublishedMessagePayload extends IMessagePayload {
   readonly type: 'VariantUnpublished'
   /**
-   *	Reference to the Product containing the Variant that was unpublished.
+   *	Reference to the Product containing the Variant.
    *
    *
    */
